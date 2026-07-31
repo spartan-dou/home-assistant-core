@@ -36,7 +36,7 @@ from .const import (
     CONF_MIN_DUR,
     CONF_MIN_TEMP,
     CONF_OPENINGS,
-    CONF_OPENINGS_TIMEOUT,
+    CONF_OPENINGS_RESUME_DELAY,
     CONF_PRECISION,
     CONF_PRESETS,
     CONF_SENSOR,
@@ -89,7 +89,7 @@ OPTIONS_SCHEMA = {
             multiple=True,
         )
     ),
-    probatio.Optional(CONF_OPENINGS_TIMEOUT): selector.DurationSelector(
+    probatio.Optional(CONF_OPENINGS_RESUME_DELAY): selector.DurationSelector(
         selector.DurationSelectorConfig(allow_negative=False)
     ),
     probatio.Optional(CONF_MAX_DUR): selector.DurationSelector(
