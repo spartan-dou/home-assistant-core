@@ -1389,7 +1389,8 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
 .sg-legende i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
 .sg-legende i { opacity: 1; }
 .sg-legende i.sz-crep { background: #8a5fd1; } .sg-legende i.sz-jour { background: #ffc23a; }
-.sg-legende i.sg-cle-lune { width: 14px; height: 0; border-radius: 0; border-top: 2px dotted #c9d7f2; }
+.sg-legende i.sg-cle-lune { width: 14px; height: 0; border-radius: 0; border-top: 2px dotted #c9d7f2; margin-left: -2px; }
+.sg-cle-astre { width: 16px; height: 16px; }
 
 /* Pluie dans l'heure */
 .ph { --ph-0: var(--piste); }
@@ -2879,7 +2880,7 @@ class MeteoCard extends HTMLElement {
         // Hauteur fixe quelle que soit la largeur : le tracé s'étire, les astres et
         // les heures sont posés en HTML pour ne pas se déformer.
         const astre = (img, h, taille, cls) =>
-          `<img src="${img}" class="sg-astre ${cls}" style="left:${((X(iNow) / W) * 100).toFixed(2)}%;top:${((Y(h) / H) * 100).toFixed(2)}%;width:${taille}px;height:${taille}px" alt="">`;
+          `<img src="${img}" class="sg-astre ${cls}" style="left:clamp(${taille / 2}px, ${((X(iNow) / W) * 100).toFixed(2)}%, calc(100% - ${taille / 2}px));top:clamp(${taille / 2}px, ${((Y(h) / H) * 100).toFixed(2)}%, calc(100% - ${taille / 2}px));width:${taille}px;height:${taille}px" alt="">`;
         const graphe = `<div class="sg-cadre">
           <svg class="sg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="100%">
             <defs><clipPath id="${sid}h"><rect x="0" y="0" width="${W}" height="${Y(0)}"/></clipPath></defs>
@@ -2896,7 +2897,7 @@ class MeteoCard extends HTMLElement {
         <div class="ph-axe sg-axe">${[0, 6, 12, 18, 24].map((hh) => `<span style="left:${(hh / 24) * 100}%">${hh} h</span>`).join("")}</div>`;
         const item = (cls, lib, d) =>
           d
-            ? `<span><i class="sz-${cls}"></i>${lib} <b>${this._hhmm(d)}</b></span>`
+            ? `<span>${cls === "jour" ? `<img class="sg-cle-astre" src="${FLUENT.sun}" alt="">` : `<i class="sz-${cls}"></i>`}${lib} <b>${this._hhmm(d)}</b></span>`
             : "";
         const duree =
           lever && coucher ? Math.round((coucher - lever) / 60000) : null;
@@ -2904,7 +2905,7 @@ class MeteoCard extends HTMLElement {
           <div class="lib"><ha-icon icon="mdi:weather-sunset"></ha-icon>Soleil et lune${duree != null ? `<span class="lib-droite">${Math.floor(duree / 60)} h ${String(duree % 60).padStart(2, "0")} de jour</span>` : ""}</div>
           ${graphe}
           <div class="sg-legende">${item("crep", "Aube", aube)}${item("jour", "Lever", lever)}${item("jour", "Coucher", coucher)}${item("crep", "Crépuscule", crepuscule)}
-            <span><i class="sg-cle-lune"></i>Lune</span></div>
+            <span><img class="sg-cle-astre" src="${imgLune}" alt=""><i class="sg-cle-lune"></i>Lune</span></div>
         </div>`);
       }
       if (nom === "moon") {
