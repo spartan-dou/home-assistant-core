@@ -54,7 +54,7 @@ const TUILES = {
   moon: "Lune",
   pressure: "Pression",
   cloud_cover: "Couverture nuageuse",
-  visibility: "Visibilité",
+  visibility: "Visibilité (si la source la fournit)",
 };
 const PUCES = {
   minmax: "Max / min du jour",
