@@ -1348,7 +1348,9 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
 .jour.choisi + .jour, .jour + .jour.choisi { border-top-color: transparent; }
 .horloge.horloge-prevu { font-size: 30px; font-weight: 400; letter-spacing: 0; }
 @container (min-width: 700px) { .horloge.horloge-prevu { font-size: 40px; } }
-.puce-retour { cursor: pointer; background: rgba(255,255,255,.3); }
+
+.sans-prevision .val, .sans-prevision .txt { color: var(--t2); }
+.sans-prevision { opacity: .75; }
 
 /* Gel et neige, vigilances, polluants */
 .jour .nom small { display: block; font-size: 11.5px; font-weight: 400; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
@@ -1971,7 +1973,7 @@ class MeteoCard extends HTMLElement {
           case "daily":
             return this._jours(w, maintenant, pleine);
           case "details":
-            return this._tuiles(w, sol, maintenant, pleine);
+            return this._tuiles(w, sol, maintenant, pleine, sel);
         }
         return "";
       })
@@ -2155,7 +2157,6 @@ class MeteoCard extends HTMLElement {
       .filter(Boolean)
       .join(" · ");
     const puces = [
-      `<span class="puce puce-retour" data-sel="maint"><ha-icon icon="mdi:close"></ha-icon>Revenir à maintenant</span>`,
       prob != null && prob >= 10
         ? `<span class="puce"><ha-icon icon="mdi:weather-pouring"></ha-icon>${prob} %</span>`
         : p
@@ -2499,14 +2500,97 @@ class MeteoCard extends HTMLElement {
     return `<div class="pan${pleine ? " pleine" : ""}">${tete}${lignes}</div>`;
   }
 
-  _tuiles(w, sol, maintenant, pleine) {
-    const a = w.attributes,
-      c = this._config;
+  _tuiles(w, sol, maintenant, pleine, sel) {
+    // Une heure ou un jour choisi : les tuiles lisent sa prévision, et les capteurs
+    // du moment, qui ne disent rien du futur, sont écartés.
+    const aujourdHui = !sel || this._jour(sel.d) === this._jour(maintenant);
+    const a = sel
+      ? { ...sel.f, wind_speed_unit: w.attributes.wind_speed_unit }
+      : w.attributes;
+    const c = sel
+      ? {
+          ...this._config,
+          temperature_sensor: null,
+          humidity_sensor: null,
+          uv_sensor: null,
+          rain_chance_sensor: null,
+          air_quality_sensor: null,
+          cloud_cover_sensor: null,
+          freeze_chance_sensor: null,
+          snow_chance_sensor: null,
+          alert_sensor: aujourdHui ? this._config.alert_sensor : null,
+        }
+      : this._config;
+    const minuitSel = sel
+      ? new Date(
+          sel.d.getTime() -
+            this._minutes(sel.d) * 60000 -
+            sel.d.getSeconds() * 1000,
+        )
+      : null;
+    const quand = !sel
+      ? maintenant
+      : sel.type === "h"
+        ? sel.d
+        : aujourdHui
+          ? maintenant
+          : new Date(minuitSel.getTime() + 12 * 3600000);
+    const VIDES = {
+      feels_like: ["mdi:thermometer", "Ressenti"],
+      wind: ["mdi:weather-windy", "Vent"],
+      humidity: ["mdi:water-percent", "Humidité"],
+      precipitation: ["mdi:weather-pouring", "Pluie"],
+      uv: ["mdi:white-balance-sunny", "Indice UV"],
+      air_quality: ["mdi:leaf", "Qualité de l'air"],
+      moon: ["mdi:moon-waning-crescent", "Lune"],
+      pressure: ["mdi:gauge", "Pression"],
+      cloud_cover: ["mdi:cloud-percent-outline", "Nuages"],
+      visibility: ["mdi:eye-outline", "Visibilité"],
+      frost_snow: ["mdi:snowflake-thermometer", "Gel et neige"],
+      alerts: ["mdi:alert-outline", "Vigilances Météo-France"],
+    };
+    let courant = null,
+      avant = 0;
+    const verifier = () => {
+      if (sel && courant && VIDES[courant] && out.length === avant)
+        out.push(
+          `<div class="pan tuile sans-prevision"><div class="lib"><ha-icon icon="${VIDES[courant][0]}"></ha-icon>${VIDES[courant][1]}</div><div class="val">–</div><div class="txt">Pas de prévision</div></div>`,
+        );
+    };
     const tuile = (entite, icon, lib, val, txt, extra = "", bas = "") =>
       `<div class="pan tuile"${entite === null ? "" : ` data-entite="${esc(entite || c.entity)}"`}><div class="lib"><ha-icon icon="${icon}"></ha-icon>${lib}</div>${extra ? `<div class="ligne"><div class="val">${val}</div>${extra}</div>` : `<div class="val">${val}</div>`}${txt ? `<div class="txt">${txt}</div>` : ""}${bas}</div>`;
-    const t = this._temp(w);
+    const t = sel ? num(sel.f.temperature) : this._temp(w);
     const out = [];
     for (const nom of c.details || []) {
+      verifier();
+      courant = nom;
+      avant = out.length;
+      if (nom === "precipitation" && sel) {
+        const mm = num(sel.f.precipitation),
+          prob = num(sel.f.precipitation_probability);
+        if (mm == null && prob == null) continue;
+        out.push(
+          tuile(
+            c.entity,
+            "mdi:weather-pouring",
+            "Pluie",
+            prob != null
+              ? `${this._n(prob)}<small>%</small>`
+              : `${this._n(mm, 1)}<small>mm</small>`,
+            [
+              prob != null && mm != null ? `${this._n(mm, 1)} mm prévus` : "",
+              mm
+                ? sel.type === "h"
+                  ? "Pendant l'heure"
+                  : "Sur la journée"
+                : "Pas de pluie prévue",
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          ),
+        );
+        continue;
+      }
       if (nom === "feels_like") {
         const r = num(a.apparent_temperature);
         if (r == null) continue;
@@ -2731,9 +2815,9 @@ class MeteoCard extends HTMLElement {
         if (cfg.latitude == null) continue;
         const { latitude: lat, longitude: lon } = cfg;
         const minuit = new Date(
-          maintenant.getTime() -
-            this._minutes(maintenant) * 60000 -
-            maintenant.getSeconds() * 1000,
+          quand.getTime() -
+            this._minutes(quand) * 60000 -
+            quand.getSeconds() * 1000,
         );
         // Une journée par pas de 10 minutes : hauteurs réelles du soleil et de la lune.
         const N = 144,
@@ -2783,13 +2867,13 @@ class MeteoCard extends HTMLElement {
             )
             .join("");
         const sid = `so${++uid}`;
-        const iNow = (this._minutes(maintenant) / 1440) * N;
+        const iNow = (this._minutes(quand) / 1440) * N;
         const interp = (v) =>
           v[Math.floor(iNow)] +
           (v[Math.min(N, Math.ceil(iNow))] - v[Math.floor(iNow)]) * (iNow % 1);
         const hs = interp(soleil),
           hl = interp(lune);
-        const pos = lunePosition(maintenant, lat, lon);
+        const pos = lunePosition(quand, lat, lon);
         const imgLune =
           FLUENT[IMAGE_PHASE[PHASES[Math.round(pos.phase * 8) % 8][0]]];
         // Hauteur fixe quelle que soit la largeur : le tracé s'étire, les astres et
@@ -2826,7 +2910,7 @@ class MeteoCard extends HTMLElement {
       if (nom === "moon") {
         const cfg = this._hass.config;
         if (cfg.latitude == null) continue;
-        const pos = lunePosition(maintenant, cfg.latitude, cfg.longitude);
+        const pos = lunePosition(quand, cfg.latitude, cfg.longitude);
         const capteur = this._etat(c.moon_sensor);
         const cle =
           capteur && IMAGE_PHASE[capteur.state]
@@ -2834,9 +2918,9 @@ class MeteoCard extends HTMLElement {
             : PHASES[Math.round(pos.phase * 8) % 8][0];
         const nomPhase = PHASES.find(([k]) => k === cle)[1];
         const minuit = new Date(
-          maintenant.getTime() -
-            this._minutes(maintenant) * 60000 -
-            maintenant.getSeconds() * 1000,
+          quand.getTime() -
+            this._minutes(quand) * 60000 -
+            quand.getSeconds() * 1000,
         );
         const { lever, coucher } = luneHoraires(
           minuit,
@@ -2849,7 +2933,8 @@ class MeteoCard extends HTMLElement {
           coucher && `coucher ${this._hhmm(coucher)}`,
         ]
           .filter(Boolean)
-          .join(" · ");
+          .join(" · ")
+          .replace(/^./, (x) => x.toUpperCase());
         const image = `<svg class="mini" width="58" height="58" viewBox="0 0 64 64"><image href="${FLUENT[IMAGE_PHASE[cle]]}" x="2" y="2" width="60" height="60"/></svg>`;
         out.push(
           tuile(
@@ -2919,6 +3004,7 @@ class MeteoCard extends HTMLElement {
         );
       }
     }
+    verifier();
     return out.length
       ? `<div class="tuiles${pleine ? " pleine" : ""}">${out.join("")}</div>`
       : "";
