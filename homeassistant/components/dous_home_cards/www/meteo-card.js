@@ -1496,6 +1496,8 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
 
 /* ─── La carte ──────────────────────────────────────────────────────────── */
 
+const FORMATS = new Map();
+
 class MeteoCard extends HTMLElement {
   static getStubConfig(hass) {
     return {
@@ -1636,11 +1638,16 @@ class MeteoCard extends HTMLElement {
   get _lang() {
     return this._hass?.locale?.language || this._hass?.language || "fr";
   }
+  // Créer un format coûte cher, et un rendu en demande des dizaines.
   _fmt(d, o) {
-    return new Intl.DateTimeFormat(this._lang, {
-      timeZone: this._hass?.config?.time_zone,
-      ...o,
-    }).format(d);
+    const tz = this._hass?.config?.time_zone;
+    const cle = `${this._lang}|${tz}|${JSON.stringify(o)}`;
+    let f = FORMATS.get(cle);
+    if (!f) {
+      f = new Intl.DateTimeFormat(this._lang, { timeZone: tz, ...o });
+      FORMATS.set(cle, f);
+    }
+    return f.format(d);
   }
   _minutes(d) {
     const [h, m] = this._fmt(d, {
