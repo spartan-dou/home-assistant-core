@@ -1312,16 +1312,26 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
 .defile .sep { stroke: var(--div); stroke-dasharray: 3 4; }
 
 /* Pluie dans l'heure */
-.ph-phrase { font-size: 16px; font-weight: 500; margin: -2px 0 10px; }
-.ph-phrase.mouille { color: var(--bleu); }
-.ph-graphe { position: relative; padding-right: 62px; }
+.ph { --ph-0: var(--piste); }
+.ph-sec { display: flex; align-items: center; gap: 14px; padding-top: 14px; padding-bottom: 14px; }
+.ph-pastille { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: color-mix(in srgb, var(--bleu) 22%, transparent); color: var(--bleu); }
+.ph-pastille ha-icon { --mdc-icon-size: 22px; }
+.ph-tete { display: flex; align-items: center; gap: 12px; margin: -2px 0 14px; }
+.ph-goutte { width: 38px; height: 38px; flex: none; filter: drop-shadow(0 4px 8px rgba(0,60,140,.25)); }
+.ph-phrase { font-size: 16.5px; font-weight: 600; line-height: 1.25; }
+.ph-sous { font-size: 12.5px; color: var(--t2); margin-top: 2px; }
+.ph-graphe { position: relative; }
 .ph-graphe svg { display: block; overflow: visible; }
-.ph-graphe .pl { fill: var(--bleu); }
-.ph-graphe .sec { fill: var(--div); }
-.ph-graphe .gr { stroke: var(--div); stroke-width: .6; stroke-dasharray: 1.2 1.2; vector-effect: non-scaling-stroke; }
-.ph-niveaux { position: absolute; right: 0; top: 0; bottom: 12px; width: 56px; display: flex; flex-direction: column; justify-content: space-between;
-  font-size: 10.5px; color: var(--t2); padding-top: 1px; }
-.ph-axe { position: relative; height: 16px; margin: 4px 62px 0 0; font-size: 11px; color: var(--t2); }
+.ph-trait { stroke: #cbe9ff; stroke-width: 2.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ph-guide { stroke: var(--div); stroke-width: 1; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
+.ph-sol { stroke: var(--div); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ph-niveaux span { position: absolute; right: 2px; font-size: 10px; color: var(--t2); opacity: .8; transform: translateY(-100%); }
+.ph-maint { position: absolute; top: 0; bottom: 8px; width: 0; border-left: 1.5px solid var(--t1); opacity: .85; }
+.ph-maint em { position: absolute; top: -2px; left: 5px; font-style: normal; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+.ph-bande { display: flex; gap: 2px; height: 7px; margin-top: 2px; border-radius: 4px; overflow: hidden; }
+.ph-bande i { display: block; }
+.ph-axe { position: relative; height: 16px; margin-top: 6px; font-size: 11px; color: var(--t2); font-variant-numeric: tabular-nums; }
 .ph-axe span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .ph-axe span:first-child { transform: none; } .ph-axe span:last-child { transform: translateX(-100%); }
 
@@ -2000,35 +2010,72 @@ class MeteoCard extends HTMLElement {
       const d = dans(debut.min);
       phrase = `Pluie ${nomNiv[debut.niv]} à partir de ${heure(debut.min)}${d > 0 ? ` (dans ${d} min)` : ""}`;
     }
-    const H = 64,
-      bas = 52;
-    let barres = "";
+    const fin = pas.length ? 60 : 0;
+    if (!mouille)
+      return `<div class="pan pleine ph ph-sec" data-entite="${esc(c.next_rain_sensor)}">
+        <span class="ph-pastille"><ha-icon icon="mdi:umbrella-closed-variant"></ha-icon></span>
+        <div><div class="ph-phrase">${esc(phrase)}</div>
+        <div class="ph-sous">Météo-France, jusqu'à ${esc(heure(fin))}</div></div></div>`;
+
+    const W = 600,
+      H = 92,
+      base = 84,
+      haut = 10;
+    const y = (n) => base - ((n || 0) / 3) * (base - haut);
+    const pts = [[0, y(pas[0].niv)]];
     pas.forEach((p, i) => {
-      const fin = i + 1 < pas.length ? pas[i + 1].min : 60;
-      const x = p.min + 0.35,
-        l = Math.max(fin - p.min - 0.7, 0.6);
-      const h = p.niv == null ? 0 : p.niv === 0 ? 1.6 : (p.niv / 3) * 44;
-      barres += `<rect x="${x}" y="${bas - h}" width="${l}" height="${h}" rx="0.9" class="${p.niv > 0 ? "pl" : "sec"}"><title>${esc(heure(p.min))} : ${esc(p.lib)}</title></rect>`;
+      const f = i + 1 < pas.length ? pas[i + 1].min : 60;
+      pts.push([((p.min + f) / 2) * 10, y(p.niv)]);
     });
-    const lignes = [1, 2, 3]
+    pts.push([W, y(pas[pas.length - 1].niv)]);
+    const ligne = courbe(pts.map(([px, py]) => [Math.round(px), py]));
+    const gid = `ph${++uid}`;
+    const guides = [1, 2, 3]
       .map(
         (n) =>
-          `<line x1="0" x2="60" y1="${bas - (n / 3) * 44}" y2="${bas - (n / 3) * 44}" class="gr"/>`,
+          `<line x1="0" x2="${W}" y1="${y(n)}" y2="${y(n)}" class="ph-guide"/>`,
       )
       .join("");
-    const reperes = [0, 15, 30, 45, 60]
+    const etiquettes = [
+      [3, "Forte"],
+      [2, "Modérée"],
+      [1, "Faible"],
+    ]
       .map(
-        (m) =>
-          `<span style="left:${(m / 60) * 100}%">${m === 0 ? "Maint." : heure(m)}</span>`,
+        ([n, l]) => `<span style="top:${((y(n) - 2) / H) * 100}%">${l}</span>`,
       )
       .join("");
-    return `<div class="pan pleine pluie-heure" data-entite="${esc(c.next_rain_sensor)}">
+    const couleurs = ["var(--ph-0)", "#a8d8ff", "#4aa3ff", "#1e6fdb"];
+    const bande = pas
+      .map((p, i) => {
+        const f = i + 1 < pas.length ? pas[i + 1].min : 60;
+        return `<i style="flex:${f - p.min};background:${couleurs[p.niv ?? 0]}" title="${esc(heure(p.min))} : ${esc(p.lib)}"></i>`;
+      })
+      .join("");
+    const ecart = (maintenant.getTime() - ref.getTime()) / 3600000;
+    const marque =
+      ecart >= 0 && ecart <= 1
+        ? `<b class="ph-maint" style="left:${ecart * 100}%"><em>Maint.</em></b>`
+        : "";
+    const reperes = [0, 15, 30, 45, 60]
+      .map((m) => `<span style="left:${(m / 60) * 100}%">${heure(m)}</span>`)
+      .join("");
+    const max = Math.max(...pas.map((p) => p.niv || 0));
+    return `<div class="pan pleine ph" data-entite="${esc(c.next_rain_sensor)}">
       <h3 class="titre"><ha-icon icon="mdi:weather-pouring"></ha-icon>Pluie dans l'heure<span class="resume">Mis à jour ${esc(this._hhmm(ref))}</span></h3>
-      <div class="ph-phrase${mouille ? " mouille" : ""}">${esc(phrase)}</div>
+      <div class="ph-tete"><img class="ph-goutte" src="${FLUENT.droplet}" alt="">
+        <div><div class="ph-phrase">${esc(phrase)}</div><div class="ph-sous">Intensité maximale : ${nomNiv[max]}</div></div></div>
       <div class="ph-graphe">
-        <svg viewBox="0 0 60 ${H}" preserveAspectRatio="none" width="100%" height="${H}">${lignes}${barres}</svg>
-        <div class="ph-niveaux"><span>Forte</span><span>Modérée</span><span>Faible</span></div>
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="${H}">
+          <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4ff" stop-opacity=".9"/><stop offset="1" stop-color="#3d8be0" stop-opacity=".08"/></linearGradient><clipPath id="${gid}c"><rect x="-4" y="-4" width="${W + 8}" height="${base + 4}"/></clipPath></defs>
+          ${guides}
+          <g clip-path="url(#${gid}c)"><path d="${ligne} L${W},${base} L0,${base}Z" fill="url(#${gid})"/>
+          <path d="${ligne}" fill="none" class="ph-trait"/></g>
+          <line x1="0" x2="${W}" y1="${base}" y2="${base}" class="ph-sol"/>
+        </svg>
+        <div class="ph-niveaux">${etiquettes}</div>${marque}
       </div>
+      <div class="ph-bande">${bande}</div>
       <div class="ph-axe">${reperes}</div>
     </div>`;
   }
