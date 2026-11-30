@@ -55,12 +55,15 @@ const TUILES = {
   pressure: "Pression",
   cloud_cover: "Couverture nuageuse",
   visibility: "Visibilité (si la source la fournit)",
+  frost_snow: "Gel et neige",
+  alerts: "Vigilances",
 };
 const PUCES = {
   minmax: "Max / min du jour",
   forecast: "Température prévue (si capteur local)",
   alert: "Vigilance",
   summary: "Prochaine pluie",
+  frost_snow: "Risque de gel ou de neige (s'il y en a)",
 };
 const LIGNES = { precipitation: "Pluie", wind: "Vent", gusts: "Rafales" };
 
@@ -76,6 +79,8 @@ const DEFAUTS = {
     "air_quality",
     "sun",
     "moon",
+    "frost_snow",
+    "alerts",
     "pressure",
   ],
   chips: ["minmax", "alert"],
@@ -101,6 +106,9 @@ const SUFFIXES = {
   uv_sensor: ["_uv"],
   cloud_cover_sensor: ["_cloud_cover"],
   next_rain_sensor: ["_next_rain"],
+  freeze_chance_sensor: ["_freeze_chance"],
+  snow_chance_sensor: ["_snow_chance"],
+  daily_condition_sensor: ["_daily_original_condition"],
   alert_sensor: ["_weather_alert"],
 };
 let detectionCache = { cle: null, res: {} };
@@ -1335,12 +1343,28 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
 /* Sélection d'une heure ou d'un jour */
 .defile .cible { fill: transparent; cursor: pointer; }
 .defile .choisi { fill: none; stroke: var(--t1); stroke-opacity: .55; stroke-width: 1.5; }
-.jour { cursor: pointer; border-radius: 12px; transition: background .2s; }
-.jour.choisi { background: color-mix(in srgb, var(--t1) 12%, transparent); margin: 0 -8px; padding-left: 8px; padding-right: 8px; }
+.jour { cursor: pointer; transition: background .2s; }
+.jour.choisi { border-radius: 12px; background: color-mix(in srgb, var(--t1) 12%, transparent); margin: 0 -8px; padding-left: 8px; padding-right: 8px; }
 .jour.choisi + .jour, .jour + .jour.choisi { border-top-color: transparent; }
 .horloge.horloge-prevu { font-size: 30px; font-weight: 400; letter-spacing: 0; }
 @container (min-width: 700px) { .horloge.horloge-prevu { font-size: 40px; } }
 .puce-retour { cursor: pointer; background: rgba(255,255,255,.3); }
+
+/* Gel et neige, vigilances, polluants */
+.jour .nom small { display: block; font-size: 11.5px; font-weight: 400; color: var(--t2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.risques { display: grid; gap: 8px; margin-top: 10px; }
+.risque { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; column-gap: 6px; row-gap: 4px; font-size: 13.5px; }
+.risque ha-icon { --mdc-icon-size: 17px; color: var(--t2); }
+.risque b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.risque-barre { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: var(--piste); overflow: hidden; }
+.risque-barre i { display: block; height: 100%; border-radius: 3px; }
+.vigilances { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.vig { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+  background: color-mix(in srgb, var(--t1) 8%, transparent); }
+.vig.vert { color: var(--t2); font-weight: 400; }
+.lib-droite .pastille { display: inline-block; vertical-align: middle; margin-right: 2px; }
+.polluants { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 4px; }
+.polluants b { color: var(--t1); font-weight: 600; }
 
 /* Soleil et lune */
 .tuile-large { grid-column: 1 / -1; min-height: 0; }
@@ -1606,6 +1630,10 @@ class MeteoCard extends HTMLElement {
       c.condition_sensor,
       c.cloud_cover_sensor,
       c.next_rain_sensor,
+      c.freeze_chance_sensor,
+      c.snow_chance_sensor,
+      c.daily_condition_sensor,
+      ...this._polluants().map((x) => x.id),
       c.moon_sensor,
     ].filter(Boolean);
   }
@@ -1699,6 +1727,30 @@ class MeteoCard extends HTMLElement {
   _etat(id) {
     const s = id && this._hass?.states[id];
     return s && !["unknown", "unavailable"].includes(s.state) ? s : null;
+  }
+  // Polluants publiés sur le même appareil que l'indice de qualité de l'air (WAQI).
+  _polluants() {
+    const c = this._config || {},
+      ents = this._hass?.entities || {};
+    const aqi = ents[c.air_quality_sensor];
+    if (!aqi?.device_id) return [];
+    const voisins = Object.values(ents).filter(
+      (e) => e.device_id === aqi.device_id && e.entity_id.startsWith("sensor."),
+    );
+    return [
+      ["pm25", "PM2,5", /_pm2_?5$/],
+      ["pm10", "PM10", /_pm10$/],
+      ["ozone", "O₃", /_ozone$/],
+      ["no2", "NO₂", /_nitrogen_dioxide$|_no2$/],
+      ["dominant_pollutant", "dominant", /_dominant_pollutant$/],
+    ]
+      .map(([tk, lib, re]) => {
+        const e = voisins.find(
+          (v) => v.translation_key === tk || re.test(v.entity_id),
+        );
+        return e ? { cle: tk, lib, id: e.entity_id } : null;
+      })
+      .filter(Boolean);
   }
   _vigilance(e) {
     return (
@@ -2041,6 +2093,18 @@ class MeteoCard extends HTMLElement {
         if (al)
           puces.push(
             `<span class="puce"><span class="pastille" style="background:${{ Vert: "#4caf50", Jaune: "#ffd600", Orange: "#ff9100", Rouge: "#ff1744" }[al.state] || "#9e9e9e"}"></span>Vigilance ${esc(this._vigilance(al.state))}</span>`,
+          );
+      }
+      if (p === "frost_snow") {
+        const gel = num(this._etat(c.freeze_chance_sensor)?.state),
+          neige = num(this._etat(c.snow_chance_sensor)?.state);
+        const morceaux = [
+          gel ? `gel ${gel} %` : "",
+          neige ? `neige ${neige} %` : "",
+        ].filter(Boolean);
+        if (morceaux.length)
+          puces.push(
+            `<span class="puce"><ha-icon icon="mdi:snowflake"></ha-icon>${morceaux.join(" · ").replace(/^./, (x) => x.toUpperCase())}</span>`,
           );
       }
       if (p === "summary") {
@@ -2428,7 +2492,7 @@ class MeteoCard extends HTMLElement {
           if (k === auj && actuelle != null)
             barre += `<b style="left:${borne(pos(actuelle), 0, 100)}%"></b>`;
         }
-        return `<div class="jour${this._sel?.type === "j" && this._sel.dt === f.datetime ? " choisi" : ""}" data-sel="j|${esc(f.datetime)}"><span class="nom">${esc(nom)}</span><span class="ic">${icone(f.condition, false, 38, false)}${pluie ? `<span class="pluie">${pluie}</span>` : ""}</span>
+        return `<div class="jour${this._sel?.type === "j" && this._sel.dt === f.datetime ? " choisi" : ""}" data-sel="j|${esc(f.datetime)}"><span class="nom">${esc(nom)}${k === auj && this._etat(c.daily_condition_sensor) ? `<small>${esc(this._etat(c.daily_condition_sensor).state)}</small>` : ""}</span><span class="ic">${icone(f.condition, false, 38, false)}${pluie ? `<span class="pluie">${pluie}</span>` : ""}</span>
         <span class="min">${this._n(lo == null ? null : Math.round(lo))}°</span><div class="barre">${barre}</div><span class="max">${this._n(hi == null ? null : Math.round(hi))}°</span></div>`;
       })
       .join("");
@@ -2589,17 +2653,78 @@ class MeteoCard extends HTMLElement {
                   : q <= 300
                     ? "Très mauvaise"
                     : "Dangereuse";
+        const pol = this._polluants();
+        const NOMS = {
+          pm25: "PM2,5",
+          pm10: "PM10",
+          o3: "l'ozone",
+          no2: "le NO₂",
+          so2: "le SO₂",
+          co: "le CO",
+        };
+        const dom = pol.find((x) => x.cle === "dominant_pollutant");
+        const domVal = dom && this._etat(dom.id)?.state;
+        const mesures = pol
+          .filter(
+            (x) =>
+              x.cle !== "dominant_pollutant" &&
+              num(this._etat(x.id)?.state) != null,
+          )
+          .map(
+            (x) =>
+              `<span>${x.lib} <b>${this._n(Math.round(num(this._etat(x.id).state)))}</b></span>`,
+          )
+          .join("");
         out.push(
           tuile(
             c.air_quality_sensor,
             "mdi:leaf",
             "Qualité de l'air",
             `${this._n(q)}`,
-            lib,
+            `${lib}${domVal ? ` · surtout ${esc(NOMS[domVal] || domVal)}` : ""}${mesures ? `<div class="polluants">${mesures}</div>` : ""}`,
             "",
             `<div class="jauge" style="background:linear-gradient(90deg,#4caf50,#ffeb3b 25%,#ff9800 45%,#f44336 62%,#9c27b0 80%,#7b1f3a)"><b style="left:${borne(q / 300, 0, 1) * 100}%"></b></div>`,
           ),
         );
+      }
+      if (nom === "frost_snow") {
+        const gs = this._etat(c.freeze_chance_sensor),
+          ns = this._etat(c.snow_chance_sensor);
+        const gel = num(gs?.state),
+          neige = num(ns?.state);
+        if (gel == null && neige == null) continue;
+        const barre = (v, coul) =>
+          `<div class="risque-barre"><i style="width:${borne(v || 0, 0, 100)}%;background:${coul}"></i></div>`;
+        const ligne = (icon, lib, v, coul) =>
+          v == null
+            ? ""
+            : `<div class="risque"><ha-icon icon="${icon}"></ha-icon><span>${lib}</span><b>${this._n(v)} %</b>${barre(v, coul)}</div>`;
+        const max = Math.max(gel || 0, neige || 0);
+        out.push(`<div class="pan tuile" data-entite="${esc(c.freeze_chance_sensor || c.snow_chance_sensor)}">
+          <div class="lib"><ha-icon icon="mdi:snowflake-thermometer"></ha-icon>Gel et neige</div>
+          <div class="risques">${ligne("mdi:snowflake-alert", "Gel", gel, "#7fc8ff")}${ligne("mdi:snowflake", "Neige", neige, "#e6f2ff")}</div>
+          <div class="txt">${max === 0 ? "Aucun risque prévu" : max < 30 ? "Risque faible" : max < 60 ? "Risque possible" : "Risque élevé"}</div></div>`);
+      }
+      if (nom === "alerts") {
+        const al = this._etat(c.alert_sensor);
+        if (!al) continue;
+        const COUL = {
+          Vert: "#4caf50",
+          Jaune: "#ffd600",
+          Orange: "#ff9100",
+          Rouge: "#ff1744",
+        };
+        const risques = Object.entries(al.attributes).filter(
+          ([, v]) => COUL[v],
+        );
+        if (!risques.length) continue;
+        const ordre = { Rouge: 0, Orange: 1, Jaune: 2, Vert: 3 };
+        risques.sort(
+          (a, b) => ordre[a[1]] - ordre[b[1]] || a[0].localeCompare(b[0]),
+        );
+        out.push(`<div class="pan tuile tuile-large" data-entite="${esc(c.alert_sensor)}">
+          <div class="lib"><ha-icon icon="mdi:alert-outline"></ha-icon>Vigilances Météo-France<span class="lib-droite"><span class="pastille" style="background:${COUL[al.state] || "#9e9e9e"}"></span> ${esc(this._vigilance(al.state))}</span></div>
+          <div class="vigilances">${risques.map(([k, v]) => `<span class="vig${v === "Vert" ? " vert" : ""}"><span class="pastille" style="background:${COUL[v]}"></span>${esc(k)}</span>`).join("")}</div></div>`);
       }
       if (nom === "sun") {
         const cfg = this._hass.config;
@@ -2936,6 +3061,9 @@ function schemaCapteurs(hass, entity) {
     { name: "uv_sensor", selector: ent(meme) },
     { name: "cloud_cover_sensor", selector: ent(meme) },
     { name: "next_rain_sensor", selector: ent(meme) },
+    { name: "freeze_chance_sensor", selector: ent(meme) },
+    { name: "snow_chance_sensor", selector: ent(meme) },
+    { name: "daily_condition_sensor", selector: ent(meme) },
     { name: "alert_sensor", selector: ent(meme) },
     {
       name: "air_quality_sensor",
@@ -2976,6 +3104,9 @@ const ETIQUETTES = {
   sun: "Soleil",
   cloud_cover_sensor: "Couverture nuageuse (%)",
   next_rain_sensor: "Pluie dans l'heure (Météo-France)",
+  freeze_chance_sensor: "Risque de gel (%)",
+  snow_chance_sensor: "Risque de neige (%)",
+  daily_condition_sensor: "Libellé du jour (ex. Météo-France)",
   rain_hour_only_wet: "Pluie dans l'heure : seulement s'il va pleuvoir",
   moon_sensor: "Phase de la lune (intégration Lune, facultatif)",
 };
