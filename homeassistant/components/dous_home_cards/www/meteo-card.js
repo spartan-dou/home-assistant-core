@@ -1343,7 +1343,7 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
 .puce-retour { cursor: pointer; background: rgba(255,255,255,.3); }
 
 /* Soleil et lune */
-.tuile-large { grid-column: span 2; min-height: 0; }
+.tuile-large { grid-column: 1 / -1; min-height: 0; }
 .lib-droite { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; }
 .sg-cadre { position: relative; height: 118px; margin-top: 10px; border-radius: 10px; overflow: hidden; }
 .sg { display: block; }
@@ -1403,7 +1403,7 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
   box-shadow: 0 0 0 2.5px rgba(0,0,0,.35); }
 
 /* Tuiles */
-.tuiles { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; align-content: start; }
+.tuiles { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
 .tuile { min-height: 128px; display: flex; flex-direction: column; cursor: pointer; transition: transform .2s; }
 .tuile:active { transform: scale(.97); }
 .tuile .lib { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--t2); display: flex; align-items: center; gap: 5px; }
