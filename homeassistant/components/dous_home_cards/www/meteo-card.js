@@ -332,7 +332,7 @@ function iconeDessin(condition, nuit, taille = 40, anime = true) {
       corps = nuage("c", "translate(0 2)");
       break;
     case "fog":
-      corps = nuage("g", "translate(2 -7) scale(.95)") + brume(44);
+      corps = brume(20) + brume(39);
       break;
     case "rainy":
       corps = nuage("r", haut) + gouttes([22, 32, 42]);
@@ -473,18 +473,17 @@ function iconeFluent(condition, nuit, taille = 40, anime = true) {
       c = nuage(4, 6, 56);
       break;
     case "fog":
-      c =
-        nuage(9, 0, 46, "g") +
-        [
-          [12, 44, 36],
-          [18, 50.5, 38],
-          [9, 57, 30],
-        ]
-          .map(
-            ([x, y, l], i) =>
-              `<rect class="a-brume${i % 2 ? " b2" : ""}" x="${x}" y="${y}" width="${l}" height="4" rx="2" fill="url(#${id}f)"/>`,
-          )
-          .join("");
+      c = [
+        [10, 17, 44, 1],
+        [3, 29, 52, 0.75],
+        [13, 41, 44, 0.9],
+        [7, 53, 36, 0.6],
+      ]
+        .map(
+          ([x, y, l, o], i) =>
+            `<rect class="a-brume${i % 2 ? " b2" : ""}" x="${x}" y="${y}" width="${l}" height="7" rx="3.5" opacity="${o}" fill="url(#${id}f)"/>`,
+        )
+        .join("");
       break;
     case "rainy":
       c =
