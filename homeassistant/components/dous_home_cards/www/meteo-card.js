@@ -1332,18 +1332,31 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
 .defile .maint { fill: var(--t1); opacity: .1; }
 .defile .sep { stroke: var(--div); stroke-dasharray: 3 4; }
 
+/* Sélection d'une heure ou d'un jour */
+.defile .cible { fill: transparent; cursor: pointer; }
+.defile .choisi { fill: none; stroke: var(--t1); stroke-opacity: .55; stroke-width: 1.5; }
+.jour { cursor: pointer; border-radius: 12px; transition: background .2s; }
+.jour.choisi { background: color-mix(in srgb, var(--t1) 12%, transparent); margin: 0 -8px; padding-left: 8px; padding-right: 8px; }
+.jour.choisi + .jour, .jour + .jour.choisi { border-top-color: transparent; }
+.horloge.horloge-prevu { font-size: 30px; font-weight: 400; letter-spacing: 0; }
+@container (min-width: 700px) { .horloge.horloge-prevu { font-size: 40px; } }
+.puce-retour { cursor: pointer; background: rgba(255,255,255,.3); }
+
 /* Soleil et lune */
-.tuile-large { grid-column: 1 / -1; min-height: 0; }
+.tuile-large { grid-column: span 2; min-height: 0; }
 .lib-droite { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; }
-.sg { display: block; margin-top: 10px; overflow: visible; }
+.sg-cadre { position: relative; height: 118px; margin-top: 10px; border-radius: 10px; overflow: hidden; }
+.sg { display: block; }
+.sg line, .sg path { vector-effect: non-scaling-stroke; }
+.sg-astre { position: absolute; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
+.sg-axe { margin-top: 4px; }
 .sz-nuit { fill: #0b1736; opacity: .45; } .sz-crep { fill: #8a5fd1; opacity: .3; } .sz-jour { fill: #ffd27a; opacity: .14; }
 .sg-horizon { stroke: var(--t2); stroke-width: .8; opacity: .7; }
 .sg-soleil { fill: none; stroke: #ffc23a; stroke-width: 2.4; stroke-linecap: round; }
 .sg-soleil-bas { fill: none; stroke: #ffc23a; stroke-width: 1.4; opacity: .35; stroke-dasharray: 3 3; }
 .sg-lune { fill: none; stroke: #c9d7f2; stroke-width: 1.6; opacity: .8; stroke-dasharray: 1 3.5; stroke-linecap: round; }
 .sg-maint { stroke: var(--t1); stroke-width: .8; opacity: .35; }
-.sg-sous { opacity: .45; }
-.sg-h { font-size: 8.5px; fill: var(--t2); }
+.sg-astre.sg-sous { opacity: .45; }
 .sg-legende { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 12px; color: var(--t2); }
 .sg-legende span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .sg-legende b { color: var(--t1); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -1390,7 +1403,7 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
   box-shadow: 0 0 0 2.5px rgba(0,0,0,.35); }
 
 /* Tuiles */
-.tuiles { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+.tuiles { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; align-content: start; }
 .tuile { min-height: 128px; display: flex; flex-direction: column; cursor: pointer; transition: transform .2s; }
 .tuile:active { transform: scale(.97); }
 .tuile .lib { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--t2); display: flex; align-items: center; gap: 5px; }
@@ -1761,10 +1774,38 @@ class MeteoCard extends HTMLElement {
     });
     this._io.observe(this);
     this._corps.addEventListener("click", (e) => {
+      const choix = e.target.closest("[data-sel]");
+      if (choix) {
+        e.stopPropagation();
+        this._choisir(choix.dataset.sel);
+        return;
+      }
       const t = e.target.closest("[data-entite]");
       if (t) this._plusInfo(t.dataset.entite);
     });
   }
+  // Une heure ou un jour touché s'affiche en grand ; le temps réel revient seul au
+  // bout d'une minute, pour un écran mural qu'on ne retouche pas.
+  _choisir(cle) {
+    clearTimeout(this._retour);
+    const [type, dt] = cle.split("|");
+    this._sel =
+      type === "maint" ||
+      (this._sel && this._sel.type === type && this._sel.dt === dt)
+        ? null
+        : { type, dt };
+    if (this._sel)
+      this._retour = setTimeout(() => this._choisir("maint"), 60000);
+    this._planifier();
+  }
+  _selection() {
+    if (!this._sel) return null;
+    const liste = this._fc[this._sel.type === "h" ? "hourly" : "daily"] || [];
+    const f = liste.find((x) => x.datetime === this._sel.dt);
+    if (!f) this._sel = null;
+    return f ? { ...this._sel, f, d: new Date(f.datetime) } : null;
+  }
+
   _dimensionner() {
     if (!this._carte) return;
     const classique = this._config.style === "classic";
@@ -1844,7 +1885,17 @@ class MeteoCard extends HTMLElement {
     const sol = this._soleil();
     const nuit = sol ? !sol.leve : false;
     const cond = w.state === "sunny" && nuit ? "clear-night" : w.state;
-    this._carte.style.setProperty("--fond", fond(cond, nuit));
+    const sel = this._selection();
+    let vueCond = cond,
+      vueNuit = nuit;
+    if (sel) {
+      vueNuit = sel.type === "h" ? this._nuit(sel.d, sol) : false;
+      vueCond =
+        sel.f.condition === "sunny" && vueNuit
+          ? "clear-night"
+          : sel.f.condition;
+    }
+    this._carte.style.setProperty("--fond", fond(vueCond, vueNuit));
     this._anime = c.animated_icons !== false;
     icone.style = c.icon_style;
 
@@ -1858,7 +1909,7 @@ class MeteoCard extends HTMLElement {
         const pleine = !autre || !sections.includes(autre);
         switch (s) {
           case "header":
-            return this._ciel_(w, cond, nuit, maintenant);
+            return this._ciel_(w, vueCond, vueNuit, maintenant, sel);
           case "alert":
             return this._alerte();
           case "hourly":
@@ -1887,17 +1938,17 @@ class MeteoCard extends HTMLElement {
         .forEach((e) => (e.style.animation = "none"));
     this._dejaRendu = true;
 
-    const h0 = (this._fc.hourly || [])[0];
+    const h0 = sel ? sel.f : (this._fc.hourly || [])[0];
     const pluie = num(h0?.precipitation) || 0;
     const intensite =
-      (PLUVIEUX.includes(cond) ? borne(0.7 + pluie / 2.5, 0.6, 1.8) : 1) *
+      (PLUVIEUX.includes(vueCond) ? borne(0.7 + pluie / 2.5, 0.6, 1.8) : 1) *
       (num(c.effects_intensity) ?? 1);
     this._ciel.regler({
-      cond,
-      nuit,
+      cond: vueCond,
+      nuit: vueNuit,
       intensite,
-      vent: num(w.attributes.wind_speed) || 0,
-      cap: num(w.attributes.wind_bearing) || 0,
+      vent: num((sel ? sel.f : w.attributes).wind_speed) || 0,
+      cap: num((sel ? sel.f : w.attributes).wind_bearing) || 0,
       statique: !!window.matchMedia?.("(prefers-reduced-motion: reduce)")
         .matches,
     });
@@ -1933,14 +1984,15 @@ class MeteoCard extends HTMLElement {
     el.addEventListener("pointerdown", (e) => {
       if (e.pointerType !== "mouse" || e.button !== 0) return;
       tire = { x: e.clientX, g: el.scrollLeft, bouge: false };
-      el.setPointerCapture(e.pointerId);
     });
     el.addEventListener("pointermove", (e) => {
       if (!tire) return;
       const d = e.clientX - tire.x;
-      if (Math.abs(d) > 3) {
+      // Capturé seulement une fois le glisser lancé : un simple clic garde sa cible.
+      if (Math.abs(d) > 3 && !tire.bouge) {
         tire.bouge = true;
         el.classList.add("tire");
+        el.setPointerCapture(e.pointerId);
       }
       el.scrollLeft = tire.g - d;
     });
@@ -1957,7 +2009,8 @@ class MeteoCard extends HTMLElement {
     el.addEventListener("pointercancel", fin);
   }
 
-  _ciel_(w, cond, nuit, maintenant) {
+  _ciel_(w, cond, nuit, maintenant, sel) {
+    if (sel) return this._cielPrevu(cond, nuit, maintenant, sel);
     const a = w.attributes,
       c = this._config;
     const temp = this._temp(w);
@@ -2009,6 +2062,54 @@ class MeteoCard extends HTMLElement {
         ${icone(cond, nuit, 140, this._anime)}
       </div>
       ${puces.length ? `<div class="puces">${puces.join("")}</div>` : ""}
+    </div></div>`;
+  }
+
+  _cielPrevu(cond, nuit, maintenant, sel) {
+    const c = this._config,
+      f = sel.f,
+      d = sel.d;
+    const quand =
+      sel.type === "h"
+        ? `${this._jour(d) === this._jour(maintenant) ? "Aujourd'hui" : this._fmt(d, { weekday: "long" }).replace(/^./, (x) => x.toUpperCase())} à ${this._h(d)} h`
+        : this._jour(d) === this._jour(maintenant)
+          ? "Aujourd'hui"
+          : this._date(d);
+    const t = num(f.temperature),
+      lo = num(f.templow),
+      r = num(f.apparent_temperature),
+      p = num(f.precipitation),
+      prob = num(f.precipitation_probability),
+      v = num(f.wind_speed),
+      raf = num(f.wind_gust_speed);
+    const sous = [
+      sel.type === "j" && lo != null ? `Min ${this._n(Math.round(lo))}°` : "",
+      sel.type === "h" && r != null
+        ? `Ressenti ${this._n(Math.round(r))}°`
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const puces = [
+      `<span class="puce puce-retour" data-sel="maint"><ha-icon icon="mdi:close"></ha-icon>Revenir à maintenant</span>`,
+      prob != null && prob >= 10
+        ? `<span class="puce"><ha-icon icon="mdi:weather-pouring"></ha-icon>${prob} %</span>`
+        : p
+          ? `<span class="puce"><ha-icon icon="mdi:weather-pouring"></ha-icon>${this._n(p, 1)} mm</span>`
+          : "",
+      v != null
+        ? `<span class="puce"><ha-icon icon="mdi:weather-windy"></ha-icon>${this._n(Math.round(v))} km/h${raf ? ` · rafales ${this._n(Math.round(raf))}` : ""}</span>`
+        : "",
+    ].filter(Boolean);
+    return `<div class="ciel pleine prevu" data-sel="maint"><div class="ciel-g">
+      <div class="g-horloge"><div class="horloge horloge-prevu">${esc(quand)}</div><div class="date">Prévision</div></div>
+      <div class="principal">
+        <div><div class="temp">${this._n(t == null ? null : Math.round(t))}<sup>°</sup></div>
+          <div class="cond">${esc(LIBELLES[cond] || cond)}</div>
+          ${sous ? `<div class="sous">${sous}</div>` : ""}</div>
+        ${icone(cond, nuit, 140, this._anime)}
+      </div>
+      <div class="puces">${puces.join("")}</div>
     </div></div>`;
   }
 
@@ -2211,6 +2312,15 @@ class MeteoCard extends HTMLElement {
       <linearGradient id="${g}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${couleurTemp(tMax)}" stop-opacity=".45"/><stop offset="1" stop-color="${couleurTemp(tMin)}" stop-opacity="0"/></linearGradient>
       <linearGradient id="${g}l" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yHaut}" y2="${yBas}"><stop offset="0" stop-color="${couleurTemp(tMax)}"/><stop offset="1" stop-color="${couleurTemp(tMin)}"/></linearGradient></defs>
       <rect class="maint" x="3" y="2" width="${L0 - 6}" height="${H - 4}" rx="16"/>
+      ${(() => {
+        const i =
+          this._sel?.type === "h"
+            ? cols.findIndex((x) => x.datetime === this._sel.dt)
+            : -1;
+        return i > 0
+          ? `<rect class="choisi" x="${debutCol(i) + 3}" y="2" width="${L - 6}" height="${H - 4}" rx="16"/>`
+          : "";
+      })()}
       <path d="${ligne} L${pts[pts.length - 1][0]},${yBas + 16} L${pts[0][0]},${yBas + 16}Z" fill="url(#${g}f)"/>
       <path d="${ligne}" fill="none" stroke="url(#${g}l)" stroke-width="3" stroke-linecap="round"/>`;
     cols.forEach((col, i) => {
@@ -2264,6 +2374,9 @@ class MeteoCard extends HTMLElement {
           s += `<text class="r" x="${x}" y="${yRafale}" text-anchor="middle">${this._n(Math.round(r))}<tspan class="u"> raf.</tspan></text>`;
       }
     });
+    cols.forEach((col, i) => {
+      s += `<rect class="cible" data-sel="${col.now ? "maint" : `h|${esc(col.datetime)}`}" x="${debutCol(i)}" y="0" width="${i === 0 ? L0 : L}" height="${H}"/>`;
+    });
     s += "</svg>";
     return `<div class="pan pleine">${tete}<div class="bande"><div class="defile">${s}</div></div></div>`;
   }
@@ -2315,11 +2428,11 @@ class MeteoCard extends HTMLElement {
           if (k === auj && actuelle != null)
             barre += `<b style="left:${borne(pos(actuelle), 0, 100)}%"></b>`;
         }
-        return `<div class="jour"><span class="nom">${esc(nom)}</span><span class="ic">${icone(f.condition, false, 38, false)}${pluie ? `<span class="pluie">${pluie}</span>` : ""}</span>
+        return `<div class="jour${this._sel?.type === "j" && this._sel.dt === f.datetime ? " choisi" : ""}" data-sel="j|${esc(f.datetime)}"><span class="nom">${esc(nom)}</span><span class="ic">${icone(f.condition, false, 38, false)}${pluie ? `<span class="pluie">${pluie}</span>` : ""}</span>
         <span class="min">${this._n(lo == null ? null : Math.round(lo))}°</span><div class="barre">${barre}</div><span class="max">${this._n(hi == null ? null : Math.round(hi))}°</span></div>`;
       })
       .join("");
-    return `<div class="pan${pleine ? " pleine" : ""}" data-entite="${esc(c.entity)}">${tete}${lignes}</div>`;
+    return `<div class="pan${pleine ? " pleine" : ""}">${tete}${lignes}</div>`;
   }
 
   _tuiles(w, sol, maintenant, pleine) {
@@ -2554,21 +2667,24 @@ class MeteoCard extends HTMLElement {
         const pos = lunePosition(maintenant, lat, lon);
         const imgLune =
           FLUENT[IMAGE_PHASE[PHASES[Math.round(pos.phase * 8) % 8][0]]];
+        // Hauteur fixe quelle que soit la largeur : le tracé s'étire, les astres et
+        // les heures sont posés en HTML pour ne pas se déformer.
         const astre = (img, h, taille, cls) =>
-          `<image href="${img}" x="${(X(iNow) - taille / 2).toFixed(1)}" y="${(Y(h) - taille / 2).toFixed(1)}" width="${taille}" height="${taille}" class="${cls}"/>`;
-        const graphe = `<svg class="sg" viewBox="0 0 ${W} ${H + 14}" width="100%">
-          <defs><clipPath id="${sid}h"><rect x="0" y="0" width="${W}" height="${Y(0)}"/></clipPath><clipPath id="${sid}r"><rect x="0" y="0" width="${W}" height="${H}" rx="10"/></clipPath></defs>
-          <g clip-path="url(#${sid}r)">${zones}
+          `<img src="${img}" class="sg-astre ${cls}" style="left:${((X(iNow) / W) * 100).toFixed(2)}%;top:${((Y(h) / H) * 100).toFixed(2)}%;width:${taille}px;height:${taille}px" alt="">`;
+        const graphe = `<div class="sg-cadre">
+          <svg class="sg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" width="100%" height="100%">
+            <defs><clipPath id="${sid}h"><rect x="0" y="0" width="${W}" height="${Y(0)}"/></clipPath></defs>
+            ${zones}
             <line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" class="sg-horizon"/>
             <path d="${trace(lune)}" class="sg-lune"/>
             <path d="${trace(soleil)}" class="sg-soleil-bas"/>
             <path d="${trace(soleil)}" class="sg-soleil" clip-path="url(#${sid}h)"/>
             <line x1="${X(iNow)}" x2="${X(iNow)}" y1="0" y2="${H}" class="sg-maint"/>
-            ${astre(imgLune, hl, 15, hl < 0 ? "sg-sous" : "")}
-            ${astre(FLUENT.sun, hs, 18, hs < 0 ? "sg-sous" : "")}
-          </g>
-          ${[0, 6, 12, 18, 24].map((hh) => `<text x="${(hh / 24) * W}" y="${H + 11}" text-anchor="${hh === 0 ? "start" : hh === 24 ? "end" : "middle"}" class="sg-h">${hh} h</text>`).join("")}
-        </svg>`;
+          </svg>
+          ${astre(imgLune, hl, 22, hl < 0 ? "sg-sous" : "")}
+          ${astre(FLUENT.sun, hs, 26, hs < 0 ? "sg-sous" : "")}
+        </div>
+        <div class="ph-axe sg-axe">${[0, 6, 12, 18, 24].map((hh) => `<span style="left:${(hh / 24) * 100}%">${hh} h</span>`).join("")}</div>`;
         const item = (cls, lib, d) =>
           d
             ? `<span><i class="sz-${cls}"></i>${lib} <b>${this._hhmm(d)}</b></span>`
