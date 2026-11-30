@@ -38,6 +38,7 @@ const DIRECTIONS = [
 const SECTIONS = {
   header: "Ciel et horloge",
   alert: "Bandeau de vigilance",
+  rain_hour: "Pluie dans l'heure",
   hourly: "Prévisions horaires",
   daily: "Prévisions journalières",
   details: "Tuiles de détail",
@@ -84,6 +85,7 @@ const DEFAUTS = {
   show_clock: true,
   show_date: true,
   show_location: true,
+  rain_hour_only_wet: false,
   animated_icons: true,
   icon_style: "fluent",
   effects: true,
@@ -98,6 +100,7 @@ const SUFFIXES = {
   rain_chance_sensor: ["_rain_chance"],
   uv_sensor: ["_uv"],
   cloud_cover_sensor: ["_cloud_cover"],
+  next_rain_sensor: ["_next_rain"],
   alert_sensor: ["_weather_alert"],
 };
 let detectionCache = { cle: null, res: {} };
@@ -1308,6 +1311,20 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
 .defile .maint { fill: var(--t1); opacity: .1; }
 .defile .sep { stroke: var(--div); stroke-dasharray: 3 4; }
 
+/* Pluie dans l'heure */
+.ph-phrase { font-size: 16px; font-weight: 500; margin: -2px 0 10px; }
+.ph-phrase.mouille { color: var(--bleu); }
+.ph-graphe { position: relative; padding-right: 62px; }
+.ph-graphe svg { display: block; overflow: visible; }
+.ph-graphe .pl { fill: var(--bleu); }
+.ph-graphe .sec { fill: var(--div); }
+.ph-graphe .gr { stroke: var(--div); stroke-width: .6; stroke-dasharray: 1.2 1.2; vector-effect: non-scaling-stroke; }
+.ph-niveaux { position: absolute; right: 0; top: 0; bottom: 12px; width: 56px; display: flex; flex-direction: column; justify-content: space-between;
+  font-size: 10.5px; color: var(--t2); padding-top: 1px; }
+.ph-axe { position: relative; height: 16px; margin: 4px 62px 0 0; font-size: 11px; color: var(--t2); }
+.ph-axe span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.ph-axe span:first-child { transform: none; } .ph-axe span:last-child { transform: translateX(-100%); }
+
 /* Jours */
 .jour { display: grid; grid-template-columns: minmax(98px, 1.15fr) 46px 30px minmax(56px, 1.85fr) 30px; align-items: center; column-gap: 10px; min-height: 54px; padding: 4px 0; font-size: 15px; }
 .jour + .jour { border-top: 1px solid var(--div); }
@@ -1522,6 +1539,7 @@ class MeteoCard extends HTMLElement {
       c.alert_sensor,
       c.condition_sensor,
       c.cloud_cover_sensor,
+      c.next_rain_sensor,
       c.moon_sensor,
     ].filter(Boolean);
   }
@@ -1787,6 +1805,8 @@ class MeteoCard extends HTMLElement {
             return this._alerte();
           case "hourly":
             return this._heures(w, cond, sol, maintenant);
+          case "rain_hour":
+            return this._pluieHeure(maintenant);
           case "daily":
             return this._jours(w, maintenant, pleine);
           case "details":
@@ -1932,6 +1952,85 @@ class MeteoCard extends HTMLElement {
       </div>
       ${puces.length ? `<div class="puces">${puces.join("")}</div>` : ""}
     </div></div>`;
+  }
+
+  // Pluie dans l'heure de Météo-France : l'attribut 1_hour_forecast donne un
+  // libellé par pas de 5 puis 10 minutes, à partir de forecast_time_ref.
+  _pluieHeure(maintenant) {
+    const c = this._config,
+      e =
+        this._etat(c.next_rain_sensor) || this._hass.states[c.next_rain_sensor];
+    const prevision = e?.attributes?.["1_hour_forecast"];
+    if (!prevision) return "";
+    const ref = new Date(e.attributes.forecast_time_ref || maintenant);
+    const niveau = (t) => {
+      const x = String(t).toLowerCase();
+      if (x.includes("forte")) return 3;
+      if (x.includes("mod")) return 2;
+      if (x.includes("faible")) return 1;
+      if (x.includes("sec")) return 0;
+      return null;
+    };
+    const pas = Object.entries(prevision)
+      .map(([k, v]) => ({ min: parseInt(k, 10), niv: niveau(v), lib: v }))
+      .filter((p) => Number.isFinite(p.min))
+      .sort((a, b) => a.min - b.min);
+    if (!pas.length) return "";
+    const mouille = pas.some((p) => p.niv > 0);
+    if (c.rain_hour_only_wet && !mouille) return "";
+    const heure = (min) => this._hhmm(new Date(ref.getTime() + min * 60000));
+    const dans = (min) =>
+      Math.max(
+        0,
+        Math.round(
+          (ref.getTime() + min * 60000 - maintenant.getTime()) / 60000,
+        ),
+      );
+    const nomNiv = ["", "faible", "modérée", "forte"];
+    let phrase;
+    if (!mouille) phrase = "Pas de pluie dans l'heure";
+    else if (pas[0].niv > 0) {
+      const fin = pas.find((p) => p.niv === 0);
+      const max = Math.max(...pas.map((p) => p.niv || 0));
+      phrase = fin
+        ? `Pluie ${nomNiv[pas[0].niv]} en cours, fin vers ${heure(fin.min)}`
+        : `Pluie ${nomNiv[max]} pendant toute l'heure`;
+    } else {
+      const debut = pas.find((p) => p.niv > 0);
+      const d = dans(debut.min);
+      phrase = `Pluie ${nomNiv[debut.niv]} à partir de ${heure(debut.min)}${d > 0 ? ` (dans ${d} min)` : ""}`;
+    }
+    const H = 64,
+      bas = 52;
+    let barres = "";
+    pas.forEach((p, i) => {
+      const fin = i + 1 < pas.length ? pas[i + 1].min : 60;
+      const x = p.min + 0.35,
+        l = Math.max(fin - p.min - 0.7, 0.6);
+      const h = p.niv == null ? 0 : p.niv === 0 ? 1.6 : (p.niv / 3) * 44;
+      barres += `<rect x="${x}" y="${bas - h}" width="${l}" height="${h}" rx="0.9" class="${p.niv > 0 ? "pl" : "sec"}"><title>${esc(heure(p.min))} : ${esc(p.lib)}</title></rect>`;
+    });
+    const lignes = [1, 2, 3]
+      .map(
+        (n) =>
+          `<line x1="0" x2="60" y1="${bas - (n / 3) * 44}" y2="${bas - (n / 3) * 44}" class="gr"/>`,
+      )
+      .join("");
+    const reperes = [0, 15, 30, 45, 60]
+      .map(
+        (m) =>
+          `<span style="left:${(m / 60) * 100}%">${m === 0 ? "Maint." : heure(m)}</span>`,
+      )
+      .join("");
+    return `<div class="pan pleine pluie-heure" data-entite="${esc(c.next_rain_sensor)}">
+      <h3 class="titre"><ha-icon icon="mdi:weather-pouring"></ha-icon>Pluie dans l'heure<span class="resume">Mis à jour ${esc(this._hhmm(ref))}</span></h3>
+      <div class="ph-phrase${mouille ? " mouille" : ""}">${esc(phrase)}</div>
+      <div class="ph-graphe">
+        <svg viewBox="0 0 60 ${H}" preserveAspectRatio="none" width="100%" height="${H}">${lignes}${barres}</svg>
+        <div class="ph-niveaux"><span>Forte</span><span>Modérée</span><span>Faible</span></div>
+      </div>
+      <div class="ph-axe">${reperes}</div>
+    </div>`;
   }
 
   _alerte() {
@@ -2503,6 +2602,7 @@ const SCHEMA = [
           { name: "show_location", selector: { boolean: {} } },
         ],
       },
+      { name: "rain_hour_only_wet", selector: { boolean: {} } },
       {
         name: "chips",
         selector: {
@@ -2558,6 +2658,7 @@ function schemaCapteurs(hass, entity) {
     { name: "rain_chance_sensor", selector: ent(meme) },
     { name: "uv_sensor", selector: ent(meme) },
     { name: "cloud_cover_sensor", selector: ent(meme) },
+    { name: "next_rain_sensor", selector: ent(meme) },
     { name: "alert_sensor", selector: ent(meme) },
     {
       name: "air_quality_sensor",
@@ -2597,6 +2698,8 @@ const ETIQUETTES = {
   alert_sensor: "Vigilance Météo-France",
   sun: "Soleil",
   cloud_cover_sensor: "Couverture nuageuse (%)",
+  next_rain_sensor: "Pluie dans l'heure (Météo-France)",
+  rain_hour_only_wet: "Pluie dans l'heure : seulement s'il va pleuvoir",
   moon_sensor: "Phase de la lune (intégration Lune, facultatif)",
 };
 
