@@ -1959,12 +1959,19 @@ class MeteoCard extends HTMLElement {
     if (!fc)
       return `<div class="pan pleine">${tete}<div class="vide">Chargement…</div></div>`;
     const a = w.attributes;
-    const futur = fc
-      .filter(
-        (f) =>
-          new Date(f.datetime).getTime() > maintenant.getTime() - 30 * 60000,
-      )
-      .slice(0, c.hours);
+    // Météo-France passe au pas de 3 h puis de 6 h après une journée : la bande
+    // s'arrête au premier trou, des points espacés seraient lus comme des heures.
+    const futur = [];
+    for (const f of fc) {
+      const t = new Date(f.datetime).getTime();
+      if (t <= maintenant.getTime() - 30 * 60000) continue;
+      const prec = futur.length
+        ? new Date(futur[futur.length - 1].datetime).getTime()
+        : null;
+      if ((prec != null && t - prec > 90 * 60000) || futur.length >= c.hours)
+        break;
+      futur.push(f);
+    }
     const cols = [
       {
         now: true,
