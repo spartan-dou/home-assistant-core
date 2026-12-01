@@ -10,7 +10,6 @@ from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
 from .const import CARDS, DOMAIN, URL_BASE
-from .weather import async_setup_weather
 
 CONFIG_SCHEMA = cv.empty_config_schema(DOMAIN)
 
@@ -25,5 +24,4 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
     for card in CARDS:
         add_extra_js_url(hass, f"{URL_BASE}/{card}?v={version}")
-    async_setup_weather(hass)
     return True
