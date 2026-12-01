@@ -6,12 +6,20 @@ import logging
 from typing import override
 
 from meteofrance_api.client import MeteoFranceClient
+from meteofrance_api.helpers import is_valid_warning_department
 from meteofrance_api.model import CurrentPhenomenons, Forecast, Rain
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
+from homeassistant.const import (
+    ATTR_LATITUDE,
+    ATTR_LONGITUDE,
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+)
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+from .const import CONF_TRACKED_ENTITY
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,6 +37,23 @@ class MeteoFranceData:
 
 SCAN_INTERVAL_RAIN = timedelta(minutes=5)
 SCAN_INTERVAL = timedelta(minutes=15)
+# A followed position changes the forecast less than it costs calls: half as often,
+# a move asking for a refresh in between (see __init__).
+SCAN_INTERVAL_TRACKED = timedelta(minutes=30)
+
+
+def entry_position(hass: HomeAssistant, entry: ConfigEntry) -> tuple[float, float]:
+    """Coordinates of the entry: its city, or where its tracked entity is now."""
+    if (tracked := entry.data.get(CONF_TRACKED_ENTITY)) is None:
+        return entry.data[CONF_LATITUDE], entry.data[CONF_LONGITUDE]
+    state = hass.states.get(tracked)
+    if (
+        state is None
+        or state.attributes.get(ATTR_LATITUDE) is None
+        or state.attributes.get(ATTR_LONGITUDE) is None
+    ):
+        raise UpdateFailed(f"{tracked} has no position")
+    return state.attributes[ATTR_LATITUDE], state.attributes[ATTR_LONGITUDE]
 
 
 class MeteoFranceForecastUpdateCoordinator(DataUpdateCoordinator[Forecast]):
@@ -48,18 +73,22 @@ class MeteoFranceForecastUpdateCoordinator(DataUpdateCoordinator[Forecast]):
             _LOGGER,
             name=f"Météo-France forecast for city {entry.title}",
             config_entry=entry,
-            update_interval=SCAN_INTERVAL,
+            update_interval=SCAN_INTERVAL_TRACKED
+            if CONF_TRACKED_ENTITY in entry.data
+            else SCAN_INTERVAL,
         )
         self._client = client
-        self._latitude = entry.data[CONF_LATITUDE]
-        self._longitude = entry.data[CONF_LONGITUDE]
+        self.position: tuple[float, float] | None = None
 
     @override
     async def _async_update_data(self) -> Forecast:
         """Get data from Meteo-France forecast."""
-        return await self.hass.async_add_executor_job(
-            self._client.get_forecast, self._latitude, self._longitude
+        position = entry_position(self.hass, self.config_entry)
+        forecast = await self.hass.async_add_executor_job(
+            self._client.get_forecast, *position
         )
+        self.position = position
+        return forecast
 
 
 class MeteoFranceRainUpdateCoordinator(DataUpdateCoordinator[Rain]):
@@ -82,14 +111,12 @@ class MeteoFranceRainUpdateCoordinator(DataUpdateCoordinator[Rain]):
             update_interval=SCAN_INTERVAL_RAIN,
         )
         self._client = client
-        self._latitude = entry.data[CONF_LATITUDE]
-        self._longitude = entry.data[CONF_LONGITUDE]
 
     @override
     async def _async_update_data(self) -> Rain:
         """Get data from Meteo-France rain."""
         return await self.hass.async_add_executor_job(
-            self._client.get_rain, self._latitude, self._longitude
+            self._client.get_rain, *entry_position(self.hass, self.config_entry)
         )
 
 
@@ -122,3 +149,30 @@ class MeteoFranceAlertUpdateCoordinator(DataUpdateCoordinator[CurrentPhenomenons
         return await self.hass.async_add_executor_job(
             self._client.get_warning_current_phenomenons, self._department, 0, True
         )
+
+
+class MeteoFranceTrackedAlertUpdateCoordinator(MeteoFranceAlertUpdateCoordinator):
+    """Alerts of the department where the tracked entity is, followed as it moves."""
+
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        entry: MeteoFranceConfigEntry,
+        client: MeteoFranceClient,
+        forecast: MeteoFranceForecastUpdateCoordinator,
+    ) -> None:
+        """Initialize the coordinator."""
+        super().__init__(hass, entry, client, "")
+        self.name = f"Météo-France alert for {entry.title}"
+        self._forecast = forecast
+
+    @override
+    async def _async_update_data(self) -> CurrentPhenomenons:
+        """Get the alerts of the department the forecast places the entity in."""
+        department = self._forecast.data.position.get("dept")
+        if not department or not is_valid_warning_department(department):
+            raise UpdateFailed(
+                f"No weather alert outside metropolitan France: {department}"
+            )
+        self._department = department
+        return await super()._async_update_data()

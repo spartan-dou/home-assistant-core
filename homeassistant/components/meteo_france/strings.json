@@ -5,7 +5,8 @@
       "unknown": "[%key:common::config_flow::error::unknown%]"
     },
     "error": {
-      "empty": "No result in city search: please check the city field"
+      "empty": "No result in city search: please check the city field",
+      "no_position": "This entity has no GPS position"
     },
     "step": {
       "cities": {
@@ -16,7 +17,11 @@
       },
       "user": {
         "data": {
-          "city": "City"
+          "city": "City",
+          "tracked_entity": "Or follow a person or device tracker"
+        },
+        "data_description": {
+          "tracked_entity": "The forecast follows its GPS position instead of a city; the city is then ignored."
         },
         "description": "Enter the postal code (only for France, recommended) or city name"
       }
