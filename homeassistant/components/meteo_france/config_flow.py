@@ -46,7 +46,8 @@ class MeteoFranceFlowHandler(ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=probatio.Schema(
                 {
-                    probatio.Required(
+                    # Optional so the form can be sent with only a tracker.
+                    probatio.Optional(
                         CONF_CITY, default=user_input.get(CONF_CITY, "")
                     ): str,
                     probatio.Optional(CONF_TRACKED_ENTITY): EntitySelector(
@@ -70,7 +71,9 @@ class MeteoFranceFlowHandler(ConfigFlow, domain=DOMAIN):
         if tracked := user_input.get(CONF_TRACKED_ENTITY):
             return await self._async_create_tracked(user_input, tracked)
 
-        city = user_input[CONF_CITY]  # Might be a city name or a postal code
+        city = user_input.get(CONF_CITY, "").strip()  # City name or postal code
+        if not city:
+            return self._show_setup_form(user_input, {"base": "city_or_tracker"})
         latitude = user_input.get(CONF_LATITUDE)
         longitude = user_input.get(CONF_LONGITUDE)
 
