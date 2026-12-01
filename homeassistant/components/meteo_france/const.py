@@ -32,11 +32,14 @@ MODEL = "Météo-France mobile API"
 MANUFACTURER = "Météo-France"
 
 CONF_CITY = "city"
+# A person or device tracker whose position the entry follows, instead of a city.
+CONF_TRACKED_ENTITY = "tracked_entity"
 FORECAST_MODE_HOURLY = "hourly"
 FORECAST_MODE_DAILY = "daily"
 
 ATTR_NEXT_RAIN_1_HOUR_FORECAST = "1_hour_forecast"
 ATTR_NEXT_RAIN_DT_REF = "forecast_time_ref"
+ATTR_TRACKED_PLACE = "place"
 
 
 CONDITION_CLASSES: dict[str, list[str]] = {

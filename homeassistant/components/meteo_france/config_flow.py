@@ -9,10 +9,16 @@ import probatio
 from requests import RequestException
 
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_LATITUDE, CONF_LONGITUDE
+from homeassistant.const import (
+    ATTR_LATITUDE,
+    ATTR_LONGITUDE,
+    CONF_LATITUDE,
+    CONF_LONGITUDE,
+)
 from homeassistant.core import callback
+from homeassistant.helpers.selector import EntitySelector, EntitySelectorConfig
 
-from .const import CONF_CITY, DOMAIN
+from .const import CONF_CITY, CONF_TRACKED_ENTITY, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -43,7 +49,10 @@ class MeteoFranceFlowHandler(ConfigFlow, domain=DOMAIN):
                 {
                     probatio.Required(
                         CONF_CITY, default=user_input.get(CONF_CITY, "")
-                    ): str
+                    ): str,
+                    probatio.Optional(CONF_TRACKED_ENTITY): EntitySelector(
+                        EntitySelectorConfig(domain=["person", "device_tracker"])
+                    ),
                 }
             ),
             errors=errors or {},
@@ -58,6 +67,9 @@ class MeteoFranceFlowHandler(ConfigFlow, domain=DOMAIN):
 
         if user_input is None:
             return self._show_setup_form(user_input, errors)
+
+        if tracked := user_input.get(CONF_TRACKED_ENTITY):
+            return await self._async_create_tracked(user_input, tracked)
 
         city = user_input[CONF_CITY]  # Might be a city name or a postal code
         latitude = user_input.get(CONF_LATITUDE)
@@ -117,6 +129,25 @@ class MeteoFranceFlowHandler(ConfigFlow, domain=DOMAIN):
                 CONF_LATITUDE: city_infos[1],
                 CONF_LONGITUDE: city_infos[2],
             }
+        )
+
+    async def _async_create_tracked(
+        self, user_input: dict[str, Any], tracked: str
+    ) -> ConfigFlowResult:
+        """Follow a person or device tracker instead of a city."""
+        state = self.hass.states.get(tracked)
+        if (
+            state is None
+            or state.attributes.get(ATTR_LATITUDE) is None
+            or state.attributes.get(ATTR_LONGITUDE) is None
+        ):
+            return self._show_setup_form(
+                user_input, {CONF_TRACKED_ENTITY: "no_position"}
+            )
+        await self.async_set_unique_id(f"tracked_{tracked}")
+        self._abort_if_unique_id_configured()
+        return self.async_create_entry(
+            title=f"Position {state.name}", data={CONF_TRACKED_ENTITY: tracked}
         )
 
 

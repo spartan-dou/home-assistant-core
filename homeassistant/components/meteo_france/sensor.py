@@ -35,6 +35,7 @@ from .const import (
     ATTR_NEXT_RAIN_1_HOUR_FORECAST,
     ATTR_NEXT_RAIN_DT_REF,
     ATTRIBUTION,
+    CONF_TRACKED_ENTITY,
     DOMAIN,
     MANUFACTURER,
     MODEL,
@@ -227,6 +228,10 @@ class MeteoFranceSensor[_DataT: Rain | Forecast | CurrentPhenomenons](
         """Initialize the Meteo-France sensor."""
         super().__init__(coordinator)
         self.entity_description = description
+        entry = coordinator.config_entry
+        if entry is not None and CONF_TRACKED_ENTITY in entry.data:
+            # Stable whatever town the followed entity is in.
+            self._attr_unique_id = f"{entry.unique_id}_{description.key}"
 
     @property
     @override
@@ -241,7 +246,9 @@ class MeteoFranceSensor[_DataT: Rain | Forecast | CurrentPhenomenons](
             identifiers={(DOMAIN, entry.unique_id)},
             manufacturer=MANUFACTURER,
             model=MODEL,
-            name=forecast.position["name"],
+            name=entry.title
+            if CONF_TRACKED_ENTITY in entry.data
+            else forecast.position["name"],
         )
 
     @property
@@ -283,8 +290,9 @@ class MeteoFrancePositionSensor[_DataT: Rain | Forecast](MeteoFranceSensor[_Data
     ) -> None:
         """Initialize the Meteo-France sensor."""
         super().__init__(coordinator, description)
-        pos = coordinator.data.position
-        self._attr_unique_id = f"{pos['lat']},{pos['lon']}_{description.key}"
+        if CONF_TRACKED_ENTITY not in coordinator.config_entry.data:
+            pos = coordinator.data.position
+            self._attr_unique_id = f"{pos['lat']},{pos['lon']}_{description.key}"
 
 
 class MeteoFranceRainSensor(MeteoFrancePositionSensor[Rain]):
@@ -325,7 +333,9 @@ class MeteoFranceAlertSensor(MeteoFranceSensor[CurrentPhenomenons]):
     ) -> None:
         """Initialize the Meteo-France sensor."""
         super().__init__(coordinator, description)
-        self._attr_unique_id = f"{self.coordinator.data.domain_id} Weather alert"
+        # A followed entry may start outside any department with alerts.
+        if CONF_TRACKED_ENTITY not in coordinator.config_entry.data:
+            self._attr_unique_id = f"{self.coordinator.data.domain_id} Weather alert"
 
     @property
     @override
