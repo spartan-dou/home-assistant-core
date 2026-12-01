@@ -5,7 +5,8 @@
     },
     "error": {
       "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
-      "empty": "No result in city search: please check the city field"
+      "empty": "No result in city search: please check the city field",
+      "no_position": "This entity has no GPS position"
     },
     "step": {
       "cities": {
@@ -19,10 +20,12 @@
       },
       "user": {
         "data": {
-          "city": "City"
+          "city": "City",
+          "tracked_entity": "Or follow a person or device tracker"
         },
         "data_description": {
-          "city": "Postal code or city name. Postal codes are only supported in France."
+          "city": "Postal code or city name. Postal codes are only supported in France.",
+          "tracked_entity": "The forecast follows its GPS position instead of a city; the city is then ignored."
         },
         "description": "Search for the city you want weather forecasts for."
       }
