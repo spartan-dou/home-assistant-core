@@ -83,7 +83,7 @@ async def test_forecast_shaped_like_the_entity(
     assert data["alert"]["risks"]
 
 
-async def test_forecast_kept_ten_minutes(
+async def test_forecast_kept_an_hour(
     hass: HomeAssistant,
     hass_ws_client: WebSocketGenerator,
     client: MagicMock,
@@ -99,9 +99,24 @@ async def test_forecast_kept_ten_minutes(
         assert (await ws.receive_json())["success"]
     assert client.get_forecast.call_count == 1
 
-    freezer.tick(601)
+    freezer.tick(3601)
     await ws.send_json_auto_id({"type": f"{DOMAIN}/weather", **POSITION})
     assert (await ws.receive_json())["success"]
+    assert client.get_forecast.call_count == 2
+
+
+async def test_forced_forecast_skips_the_cache(
+    hass: HomeAssistant, hass_ws_client: WebSocketGenerator, client: MagicMock
+) -> None:
+    """The card's button asks Météo-France again, however recent the cache."""
+    ws = await hass_ws_client(hass)
+
+    for force in (False, True):
+        await ws.send_json_auto_id(
+            {"type": f"{DOMAIN}/weather", **POSITION, "force": force}
+        )
+        assert (await ws.receive_json())["success"]
+
     assert client.get_forecast.call_count == 2
 
 
