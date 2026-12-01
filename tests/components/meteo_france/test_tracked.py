@@ -4,6 +4,7 @@ from datetime import timedelta
 from unittest.mock import MagicMock, patch
 
 from freezegun.api import FrozenDateTimeFactory
+import probatio
 import pytest
 from pytest_homeassistant.common import MockConfigEntry, async_fire_time_changed
 
@@ -46,13 +47,46 @@ async def test_flow_follows_a_person(hass: HomeAssistant) -> None:
     )
 
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_CITY: "", CONF_TRACKED_ENTITY: PERSON}
+        result["flow_id"], {CONF_TRACKED_ENTITY: PERSON}
     )
 
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Position Dou"
     assert result["data"] == {CONF_TRACKED_ENTITY: PERSON}
     assert result["result"].unique_id == f"tracked_{PERSON}"
+
+
+async def test_city_field_is_not_required(hass: HomeAssistant) -> None:
+    """The frontend refuses to send a required field empty, which hid the tracker."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+
+    city = next(key for key in result["data_schema"].schema if key == CONF_CITY)
+    assert isinstance(city, probatio.Optional)
+
+
+@pytest.mark.parametrize(
+    "user_input",
+    [
+        pytest.param({}, id="nothing"),
+        pytest.param({CONF_CITY: "  "}, id="blank_city"),
+    ],
+)
+async def test_flow_asks_for_a_city_or_a_tracker(
+    hass: HomeAssistant, user_input: dict[str, str]
+) -> None:
+    """Without a city or a tracker, the form comes back with an error."""
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": SOURCE_USER}
+    )
+
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], user_input
+    )
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "city_or_tracker"}
 
 
 async def test_flow_refuses_an_entity_without_position(hass: HomeAssistant) -> None:
