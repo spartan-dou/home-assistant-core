@@ -1783,14 +1783,16 @@ class MeteoCard extends HTMLElement {
   _chercherPosition(force = false) {
     if (this._mode !== "position" || this._pos?.enCours) return;
     // Après un échec, on attend une minute avant de redemander.
-    if (!force && this._pos?.echec && Date.now() - this._pos.echec < 60000) return;
+    if (!force && this._pos?.echec && Date.now() - this._pos.echec < 60000)
+      return;
     const p = this._personne();
     const demander = (lat, lon, zone) => {
       const meme =
         this._pos &&
         Math.abs(this._pos.lat - lat) < 0.01 &&
         Math.abs(this._pos.lon - lon) < 0.01;
-      const frais = this._pos?.data && Date.now() - this._pos.quand < 600000;
+      // Une fois par heure suffit ; le bouton, lui, force une réponse fraîche.
+      const frais = this._pos?.data && Date.now() - this._pos.quand < 3600000;
       if (!force && meme && frais) return;
       this._pos = {
         ...(this._pos || {}),
@@ -1806,6 +1808,7 @@ class MeteoCard extends HTMLElement {
           type: "dous_home_cards/weather",
           latitude: lat,
           longitude: lon,
+          force,
         })
         .then((data) => {
           this._pos = { lat, lon, zone, data, quand: Date.now() };
