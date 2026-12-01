@@ -264,8 +264,9 @@ jobs:
           # Home Assistant apporte par stream sans que zepp ait à le déclarer.
           #
           # Et home-assistant-frontend : dous_home_cards dépend de frontend, qui
-          # ne se charge pas sans lui.
-          for paquet in paho-mqtt aiohasupervisor av home-assistant-frontend; do
+          # ne se charge pas sans lui ; meteofrance-api, qu'elle interroge pour la
+          # météo à la position du téléphone.
+          for paquet in paho-mqtt aiohasupervisor av home-assistant-frontend meteofrance-api; do
             if ! ligne=$(grep -m1 "^${paquet}==" requirements_all.txt); then
               echo "::error::$paquet introuvable dans requirements_all.txt"
               exit 1
