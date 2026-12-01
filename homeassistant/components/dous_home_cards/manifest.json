@@ -2,10 +2,9 @@
   "domain": "dous_home_cards",
   "name": "Dou's Home cards",
   "codeowners": [],
-  "after_dependencies": ["meteo_france"],
-  "dependencies": ["frontend", "http", "websocket_api"],
+  "dependencies": ["frontend", "http"],
   "documentation": "https://github.com/spartan-dou/cluster-config",
   "integration_type": "system",
-  "iot_class": "cloud_polling",
-  "requirements": ["meteofrance-api==1.5.0"]
+  "iot_class": "calculated",
+  "requirements": []
 }
