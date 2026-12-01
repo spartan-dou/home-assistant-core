@@ -1,7 +1,7 @@
 """Support for Meteo-France weather service."""
 
 import time
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, Any, override
 
 from homeassistant.components.weather import (
     ATTR_CONDITION_CLEAR_NIGHT,
@@ -22,6 +22,8 @@ from homeassistant.components.weather import (
     WeatherEntityFeature,
 )
 from homeassistant.const import (
+    ATTR_LATITUDE,
+    ATTR_LONGITUDE,
     UnitOfPrecipitationDepth,
     UnitOfPressure,
     UnitOfSpeed,
@@ -34,8 +36,10 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    ATTR_TRACKED_PLACE,
     ATTRIBUTION,
     CONDITION_MAP,
+    CONF_TRACKED_ENTITY,
     DOMAIN,
     FORECAST_MODE_DAILY,
     FORECAST_MODE_HOURLY,
@@ -89,6 +93,9 @@ class MeteoFranceWeather(
         super().__init__(coordinator)
         pos = self.coordinator.data.position
         self._attr_unique_id = f"{pos['lat']},{pos['lon']}"
+        entry = coordinator.config_entry
+        if CONF_TRACKED_ENTITY in entry.data:
+            self._attr_unique_id = entry.unique_id
 
     @callback
     @override
@@ -111,8 +118,26 @@ class MeteoFranceWeather(
             identifiers={(DOMAIN, unique_id)},
             manufacturer=MANUFACTURER,
             model=MODEL,
-            name=self.coordinator.data.position["name"],
+            name=self.coordinator.config_entry.title
+            if CONF_TRACKED_ENTITY in self.coordinator.config_entry.data
+            else self.coordinator.data.position["name"],
         )
+
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Where a followed entity's forecast is from."""
+        if CONF_TRACKED_ENTITY not in self.coordinator.config_entry.data:
+            return None
+        pos = self.coordinator.data.position
+        return {
+            ATTR_TRACKED_PLACE: pos.get("name"),
+            ATTR_LATITUDE: pos.get("lat"),
+            ATTR_LONGITUDE: pos.get("lon"),
+            CONF_TRACKED_ENTITY: self.coordinator.config_entry.data[
+                CONF_TRACKED_ENTITY
+            ],
+        }
 
     @property
     @override
