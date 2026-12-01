@@ -38,6 +38,7 @@ from .const import (
     ATTR_NEXT_RAIN_1_HOUR_FORECAST,
     ATTR_NEXT_RAIN_DT_REF,
     ATTRIBUTION,
+    CONF_TRACKED_ENTITY,
     DOMAIN,
     MANUFACTURER,
     MODEL,
@@ -234,7 +235,12 @@ class MeteoFranceSensor[_DataT: Rain | Forecast | CurrentPhenomenons](
         """Initialize the Meteo-France sensor."""
         super().__init__(coordinator)
         self.entity_description = description
-        if hasattr(coordinator.data, "position"):
+        entry = coordinator.config_entry
+        if entry is not None and CONF_TRACKED_ENTITY in entry.data:
+            # Named after the entry (its device): the town changes as it moves.
+            self._attr_name = str(description.name)
+            self._attr_unique_id = f"{entry.unique_id}_{description.key}"
+        elif hasattr(coordinator.data, "position"):
             city_name = coordinator.data.position["name"]
             self._attr_name = f"{city_name} {description.name}"
             pos = coordinator.data.position
@@ -250,7 +256,9 @@ class MeteoFranceSensor[_DataT: Rain | Forecast | CurrentPhenomenons](
             identifiers={(DOMAIN, self.platform.config_entry.unique_id)},
             manufacturer=MANUFACTURER,
             model=MODEL,
-            name=self.coordinator.name,
+            name=self.platform.config_entry.title
+            if CONF_TRACKED_ENTITY in self.platform.config_entry.data
+            else self.coordinator.name,
         )
 
     @property
@@ -320,6 +328,8 @@ class MeteoFranceAlertSensor(MeteoFranceSensor[CurrentPhenomenons]):
     ) -> None:
         """Initialize the Meteo-France sensor."""
         super().__init__(coordinator, description)
+        if CONF_TRACKED_ENTITY in coordinator.config_entry.data:
+            return
         dept_code = self.coordinator.data.domain_id
         self._attr_name = f"{dept_code} {description.name}"
         self._attr_unique_id = self._attr_name
