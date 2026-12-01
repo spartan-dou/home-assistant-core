@@ -90,7 +90,6 @@ const DEFAUTS = {
   show_clock: true,
   show_date: true,
   show_location: true,
-  show_position_button: true,
   rain_hour_only_wet: false,
   animated_icons: true,
   icon_style: "fluent",
@@ -113,9 +112,13 @@ const SUFFIXES = {
   alert_sensor: ["_weather_alert"],
 };
 let detectionCache = { cle: null, res: {} };
-function detecter(hass, entity) {
+function detecter(hass, entity, appareilSeul = false) {
   if (!hass || !entity) return {};
-  if (detectionCache.cle === hass.entities && detectionCache.entity === entity)
+  if (
+    detectionCache.cle === hass.entities &&
+    detectionCache.entity === entity &&
+    detectionCache.appareilSeul === appareilSeul
+  )
     return detectionCache.res;
   const ents = hass.entities || {};
   const w = ents[entity];
@@ -129,7 +132,7 @@ function detecter(hass, entity) {
         e.entity_id.endsWith(suffixe) && !(sauf && e.entity_id.endsWith(sauf));
       const trouve =
         voisins.find((e) => e.device_id === w.device_id && ok(e)) ||
-        voisins.find(ok);
+        (appareilSeul ? undefined : voisins.find(ok));
       if (trouve) res[cle] = trouve.entity_id;
     }
   }
@@ -143,7 +146,7 @@ function detecter(hass, entity) {
     (e) => e.platform === "moon" && e.entity_id.startsWith("sensor."),
   );
   if (lune) res.moon_sensor = lune.entity_id;
-  detectionCache = { cle: hass.entities, entity, res };
+  detectionCache = { cle: hass.entities, entity, appareilSeul, res };
   return res;
 }
 
@@ -1344,8 +1347,7 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
 /* Maison ou position du téléphone */
 .lieu-bouton { font: inherit; color: inherit; cursor: pointer; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.14);
   border-radius: 999px; padding: 4px 10px 4px 8px; text-shadow: none; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.lieu-bouton.actif { background: rgba(255,255,255,.3); border-color: rgba(255,255,255,.45); font-weight: 600; }
-.lieu-bouton .fleche-pos { --mdc-icon-size: 15px; margin-left: 4px; opacity: .85; }
+.lieu-bouton .bascule { --mdc-icon-size: 15px; margin-left: 4px; opacity: .8; }
 
 /* Sélection d'une heure ou d'un jour */
 .defile .cible { fill: transparent; cursor: pointer; }
@@ -1567,12 +1569,14 @@ class MeteoCard extends HTMLElement {
     const ancienne = this._config?.entity,
       ancienStyle = this._config?.style;
     this._brut = config;
-    this._config = {
-      ...DEFAUTS,
-      ...detecter(this._hass, config.entity),
-      ...config,
-    };
-    if (ancienne && ancienne !== config.entity) {
+    if (this._actif === undefined)
+      try {
+        this._actif = localStorage.getItem(`meteo-card-lieu:${config.entity}`);
+      } catch (e) {
+        this._actif = null;
+      }
+    this._recalculer();
+    if (ancienne && ancienne !== this._config.entity) {
       this._desabonner();
       this._fcMaison = null;
     }
@@ -1588,11 +1592,7 @@ class MeteoCard extends HTMLElement {
     this._hass = hass;
     if (this._brut && hass.entities !== this._entitesVues) {
       this._entitesVues = hass.entities;
-      this._config = {
-        ...DEFAUTS,
-        ...detecter(hass, this._brut.entity),
-        ...this._brut,
-      };
+      this._recalculer();
       this._signature = null;
     }
     this._abonner();
@@ -1734,153 +1734,65 @@ class MeteoCard extends HTMLElement {
           maximumFractionDigits: dec,
         }).format(v);
   }
-  // En mode position, les prévisions et les capteurs viennent de la réponse de
-  // Météo-France pour cette position ; ceux de la maison sont écartés.
   get _fc() {
-    return this._enPosition()
-      ? { hourly: this._pos.data.hourly, daily: this._pos.data.daily }
-      : this._fcMaison;
-  }
-  _enPosition() {
-    return this._mode === "position" && !!this._pos?.data;
+    return this._fcMaison;
   }
   _etat(id) {
-    if (this._virtuel && id && id in this._virtuel) return this._virtuel[id];
     const s = id && this._hass?.states[id];
     return s && !["unknown", "unavailable"].includes(s.state) ? s : null;
   }
+  // Coordonnées de l'entité affichée quand elle les publie (une entité qui suit une
+  // personne), sinon celles de la maison.
   _coords() {
-    return this._enPosition()
-      ? {
-          latitude: this._pos.data.latitude ?? this._pos.lat,
-          longitude: this._pos.data.longitude ?? this._pos.lon,
-        }
+    const a = this._hass.states[this._config.entity]?.attributes || {};
+    return a.latitude != null && a.longitude != null
+      ? { latitude: a.latitude, longitude: a.longitude }
       : this._hass.config;
   }
-  // Position du téléphone : celle de la personne liée à l'utilisateur, tenue à jour
-  // par l'appli compagnon ; à défaut, la localisation du navigateur.
-  _personne() {
-    const uid = this._hass?.user?.id;
-    return Object.values(this._hass?.states || {}).find(
-      (s) =>
-        s.entity_id.startsWith("person.") &&
-        s.attributes.user_id === uid &&
-        s.attributes.latitude != null,
+  _lieux() {
+    const b = this._brut || {};
+    return [b.entity, ...(b.entities || [])].filter(
+      (e, i, l) => e && l.indexOf(e) === i,
     );
   }
+  // L'entité principale garde les capteurs choisis dans l'éditeur ; une autre
+  // n'utilise que ceux trouvés à côté d'elle (pas le jardin, pas l'air de la maison).
+  _recalculer() {
+    const b = this._brut;
+    if (!this._lieux().includes(this._actif)) this._actif = b.entity;
+    const principal = this._actif === b.entity;
+    const base = principal
+      ? b
+      : Object.fromEntries(
+          Object.entries(b).filter(([k]) => !k.endsWith("_sensor")),
+        );
+    this._config = {
+      ...DEFAUTS,
+      // Une autre entité ne prend que les capteurs de son appareil : rien de la maison.
+      ...detecter(this._hass, this._actif, !principal),
+      ...(principal ? {} : { air_quality_sensor: null }),
+      ...base,
+      entity: this._actif,
+    };
+  }
   _basculer() {
-    this._mode = this._mode === "position" ? "maison" : "position";
+    const l = this._lieux();
+    this._actif = l[(l.indexOf(this._config.entity) + 1) % l.length];
     try {
-      localStorage.setItem("meteo-card-mode", this._mode);
+      localStorage.setItem(`meteo-card-lieu:${this._brut.entity}`, this._actif);
     } catch (e) {
       /* stockage indisponible : le choix vaut pour la session */
     }
     this._sel = null;
-    if (this._mode === "position") this._chercherPosition(true);
+    this._desabonner();
+    this._fcMaison = { hourly: null, daily: null };
+    this._recalculer();
     this._signature = null;
+    this._abonner();
     this._planifier();
-  }
-  _chercherPosition(force = false) {
-    if (this._mode !== "position" || this._pos?.enCours) return;
-    // Après un échec, on attend une minute avant de redemander.
-    if (!force && this._pos?.echec && Date.now() - this._pos.echec < 60000)
-      return;
-    const p = this._personne();
-    const demander = (lat, lon, zone) => {
-      const meme =
-        this._pos &&
-        Math.abs(this._pos.lat - lat) < 0.01 &&
-        Math.abs(this._pos.lon - lon) < 0.01;
-      // Une fois par heure suffit ; le bouton, lui, force une réponse fraîche.
-      const frais = this._pos?.data && Date.now() - this._pos.quand < 3600000;
-      if (!force && meme && frais) return;
-      this._pos = {
-        ...(this._pos || {}),
-        lat,
-        lon,
-        zone,
-        enCours: true,
-        erreur: null,
-      };
-      this._planifier();
-      this._hass
-        .callWS({
-          type: "dous_home_cards/weather",
-          latitude: lat,
-          longitude: lon,
-          force,
-        })
-        .then((data) => {
-          this._pos = { lat, lon, zone, data, quand: Date.now() };
-        })
-        .catch((err) => {
-          this._pos = {
-            ...this._pos,
-            enCours: false,
-            erreur: err?.message || "indisponible",
-            echec: Date.now(),
-          };
-        })
-        .finally(() => {
-          this._signature = null;
-          this._planifier();
-        });
-    };
-    if (p) {
-      const zone = !["home", "not_home", "unknown"].includes(p.state)
-        ? this._hass.states[`zone.${p.state}`]?.attributes.friendly_name ||
-          p.state
-        : null;
-      demander(p.attributes.latitude, p.attributes.longitude, zone);
-    } else if (navigator.geolocation && (force || !this._pos)) {
-      navigator.geolocation.getCurrentPosition(
-        (g) => demander(g.coords.latitude, g.coords.longitude, null),
-        () => {
-          this._pos = { erreur: "position inconnue" };
-          this._planifier();
-        },
-        { maximumAge: 300000, timeout: 15000 },
-      );
-    } else if (!p) {
-      this._pos = { erreur: "position inconnue" };
-    }
-  }
-  _construireVirtuel() {
-    if (!this._enPosition()) {
-      this._virtuel = null;
-      return;
-    }
-    const c = this._config,
-      d = this._pos.data,
-      v = {};
-    const val = (x) =>
-      x == null ? null : { state: String(x), attributes: {} };
-    const pose = (id, etat) => {
-      if (id) v[id] = etat;
-    };
-    pose(c.condition_sensor, val(d.sensors.condition));
-    pose(c.daily_condition_sensor, val(d.sensors.daily_condition));
-    pose(c.rain_chance_sensor, val(d.sensors.rain_chance));
-    pose(c.snow_chance_sensor, val(d.sensors.snow_chance));
-    pose(c.freeze_chance_sensor, val(d.sensors.freeze_chance));
-    pose(c.uv_sensor, val(d.sensors.uv));
-    pose(c.cloud_cover_sensor, val(d.sensors.cloud_cover));
-    pose(
-      c.next_rain_sensor,
-      d.next_rain ? { state: "position", attributes: d.next_rain } : null,
-    );
-    pose(
-      c.alert_sensor,
-      d.alert ? { state: d.alert.state, attributes: d.alert.risks } : null,
-    );
-    pose(c.temperature_sensor, null);
-    pose(c.humidity_sensor, null);
-    pose(c.air_quality_sensor, null);
-    this._virtuel = v;
   }
   // Polluants publiés sur le même appareil que l'indice de qualité de l'air (WAQI).
   _polluants() {
-    if (this._enPosition()) return [];
     const c = this._config || {},
       ents = this._hass?.entities || {};
     const aqi = ents[c.air_quality_sensor];
@@ -2057,7 +1969,6 @@ class MeteoCard extends HTMLElement {
 
   _tic() {
     if (!this._corps || !this._hass) return;
-    if (this._mode === "position" && !document.hidden) this._chercherPosition();
     const m = new Date();
     const h = this.shadowRoot.getElementById("horloge");
     if (h) {
@@ -2080,30 +1991,8 @@ class MeteoCard extends HTMLElement {
   _dessiner() {
     if (!this._hass || !this._config) return;
     if (!this.shadowRoot) this._squelette();
-    const c = this._config;
-    if (this._mode === undefined) {
-      try {
-        this._mode =
-          c.show_position_button !== false
-            ? localStorage.getItem("meteo-card-mode") || "maison"
-            : "maison";
-      } catch (e) {
-        this._mode = "maison";
-      }
-      if (this._mode === "position") this._chercherPosition();
-    }
-    if (c.show_position_button === false) this._mode = "maison";
-    this._construireVirtuel();
-    const w = this._enPosition()
-      ? {
-          state: this._pos.data.current.condition,
-          attributes: {
-            ...this._pos.data.current,
-            wind_speed_unit: "km/h",
-            pressure_unit: "hPa",
-          },
-        }
-      : this._hass.states[c.entity];
+    const c = this._config,
+      w = this._hass.states[c.entity];
     if (!w) {
       this._corps.innerHTML = `<div class="pan vide">Entité introuvable : ${esc(c.entity)}</div>`;
       return;
@@ -2251,14 +2140,10 @@ class MeteoCard extends HTMLElement {
       (this._fc.daily || []).find(
         (f) => this._jour(new Date(f.datetime)) === this._jour(maintenant),
       ) || (this._fc.daily || [])[0];
-    const enPos = this._mode === "position";
-    const nom = enPos
-      ? this._pos?.data
-        ? this._pos.zone || this._pos.data.place || "Ma position"
-        : this._pos?.erreur
-          ? "Position indisponible"
-          : "Localisation…"
-      : (c.name ?? this._hass.config.location_name ?? "");
+    const principal = c.entity === this._brut.entity;
+    const nom = principal
+      ? (c.name ?? this._hass.config.location_name ?? "")
+      : a.place || a.friendly_name || c.entity;
     const ressenti = num(a.apparent_temperature);
     const puces = [];
     for (const p of c.chips || []) {
@@ -2302,11 +2187,11 @@ class MeteoCard extends HTMLElement {
     }
     const [hh, mm] = this._hhmm(maintenant).split(":");
     const horloge = `${c.show_clock ? `<div class="horloge" id="horloge" data-v="${hh}:${mm}">${hh}<span class="sec">:</span>${mm}</div>` : ""}${c.show_date ? `<div class="date" id="date">${this._date(maintenant)}</div>` : ""}`;
-    return `<div class="ciel pleine"${this._enPosition() ? "" : ` data-entite="${esc(c.entity)}"`}><div class="ciel-g">
+    return `<div class="ciel pleine" data-entite="${esc(c.entity)}"><div class="ciel-g">
       <div class="g-horloge">${horloge}</div>
       ${
-        c.show_position_button !== false
-          ? `<button class="lieu lieu-bouton${enPos ? " actif" : ""}" data-mode title="${enPos ? "Revenir à la maison" : "Météo à ma position"}"><ha-icon icon="${enPos ? "mdi:navigation-variant" : "mdi:home-variant-outline"}"></ha-icon>${esc(nom)}${enPos ? "" : `<ha-icon class="fleche-pos" icon="mdi:navigation-variant-outline"></ha-icon>`}</button>`
+        this._lieux().length > 1
+          ? `<button class="lieu lieu-bouton" data-mode title="Changer de lieu"><ha-icon icon="${principal ? "mdi:home-variant-outline" : a.tracked_entity ? "mdi:navigation-variant" : "mdi:map-marker-outline"}"></ha-icon>${esc(nom)}<ha-icon class="bascule" icon="mdi:swap-horizontal"></ha-icon></button>`
           : c.show_location && nom
             ? `<div class="lieu"><ha-icon icon="mdi:map-marker"></ha-icon>${esc(nom)}</div>`
             : ""
@@ -2373,8 +2258,7 @@ class MeteoCard extends HTMLElement {
   _pluieHeure(maintenant) {
     const c = this._config,
       e =
-        this._etat(c.next_rain_sensor) ||
-        (this._virtuel ? null : this._hass.states[c.next_rain_sensor]);
+        this._etat(c.next_rain_sensor) || this._hass.states[c.next_rain_sensor];
     const prevision = e?.attributes?.["1_hour_forecast"];
     if (!prevision) return "";
     const ref = new Date(e.attributes.forecast_time_ref || maintenant);
@@ -3212,6 +3096,11 @@ const SCHEMA = [
     required: true,
     selector: { entity: { domain: "weather" } },
   },
+  {
+    name: "entities",
+    selector: { entity: { multiple: true, filter: [{ domain: "weather" }] } },
+  },
+
   { name: "name", selector: { text: {} } },
   {
     type: "expandable",
@@ -3279,7 +3168,6 @@ const SCHEMA = [
           { name: "show_clock", selector: { boolean: {} } },
           { name: "show_date", selector: { boolean: {} } },
           { name: "show_location", selector: { boolean: {} } },
-          { name: "show_position_button", selector: { boolean: {} } },
         ],
       },
       { name: "rain_hour_only_wet", selector: { boolean: {} } },
@@ -3367,7 +3255,7 @@ const ETIQUETTES = {
   show_clock: "Horloge",
   show_date: "Date",
   show_location: "Lieu",
-  show_position_button: "Bouton « Ma position »",
+  entities: "Autres entités météo, à parcourir avec le bouton du lieu",
   chips: "Pastilles sous la température",
   hours: "Nombre d'heures",
   hourly_rows: "Lignes sous la courbe",
