@@ -5,6 +5,7 @@
       "unknown": "[%key:common::config_flow::error::unknown%]"
     },
     "error": {
+      "city_or_tracker": "Enter a city or choose a person or device tracker to follow",
       "empty": "No result in city search: please check the city field",
       "no_position": "This entity has no GPS position"
     },

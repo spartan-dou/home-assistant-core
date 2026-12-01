@@ -1,6 +1,7 @@
 {
   "config": {
     "error": {
+      "city_or_tracker": "Indiquez une ville ou choisissez une personne ou un traceur à suivre",
       "no_position": "Cette entité n'a pas de position GPS"
     },
     "step": {
@@ -10,7 +11,8 @@
         },
         "data_description": {
           "tracked_entity": "Les prévisions suivent sa position GPS au lieu d'une ville ; la ville est alors ignorée."
-        }
+        },
+        "description": "Indiquez le code postal (recommandé, France uniquement) ou le nom de la ville, ou choisissez une personne à suivre"
       }
     }
   }
