@@ -26,8 +26,8 @@ from homeassistant.util.hass_dict import HassKey
 from .const import DOMAIN
 
 # A phone moving around a town asks for the same forecast: one call per square
-# kilometre and per ten minutes.
-CACHE_TTL = 600
+# kilometre and per hour, unless the card forces a fresh one.
+CACHE_TTL = 3600
 DATA_CACHE: HassKey[dict[tuple[float, float], tuple[float, dict[str, Any]]]] = HassKey(
     f"{DOMAIN}_weather_cache"
 )
@@ -173,6 +173,7 @@ def build(
         probatio.Required("longitude"): probatio.All(
             probatio.Coerce(float), probatio.Range(min=-180, max=180)
         ),
+        probatio.Optional("force", default=False): bool,
     }
 )
 @websocket_api.async_response
@@ -182,7 +183,11 @@ async def ws_weather(
     """Météo-France forecast at the given position, from cache when recent."""
     key = (round(msg["latitude"], 2), round(msg["longitude"], 2))
     cache = hass.data.setdefault(DATA_CACHE, {})
-    if (cached := cache.get(key)) and time.monotonic() - cached[0] < CACHE_TTL:
+    if (
+        not msg["force"]
+        and (cached := cache.get(key))
+        and time.monotonic() - cached[0] < CACHE_TTL
+    ):
         connection.send_result(msg["id"], cached[1])
         return
     try:
