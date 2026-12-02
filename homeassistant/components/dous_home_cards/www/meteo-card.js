@@ -1398,7 +1398,6 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
 .sg-legende i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
 .sg-legende i { opacity: 1; }
 .sg-legende i.sz-crep { background: #8a5fd1; } .sg-legende i.sz-jour { background: #ffc23a; }
-.sg-legende i.sg-cle-lune { width: 14px; height: 0; border-radius: 0; border-top: 2px dotted #c9d7f2; margin-left: -2px; }
 .sg-cle-astre { width: 16px; height: 16px; }
 
 /* Pluie dans l'heure */
@@ -1453,6 +1452,17 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
 .mini { flex: none; overflow: visible; }
 .mini text { font-size: 9px; fill: var(--t2); font-weight: 700; }
 .fleche { transition: transform 1s cubic-bezier(.3,1.5,.6,1); transform-origin: 29px 29px; }
+.bouss .b-fond { fill: color-mix(in srgb, var(--accent) 9%, transparent); }
+.bouss .b-anneau { fill: none; stroke: color-mix(in srgb, var(--accent) 35%, transparent); stroke-width: 1.4; }
+.bouss .b-trait { stroke: var(--t2); stroke-width: 1; opacity: .35; stroke-linecap: round; }
+.bouss .b-trait.b-fort { opacity: .7; stroke-width: 1.3; }
+.bouss text { font-size: 8px; text-anchor: middle; }
+.bouss .b-card { fill: var(--t2); font-weight: 600; opacity: .8; }
+.bouss .b-nord { fill: #ff6b5b; font-weight: 800; }
+.bouss .b-pointe { fill: var(--accent); }
+.bouss .b-queue { fill: var(--t2); opacity: .45; }
+.bouss .b-axe { fill: var(--accent); }
+.bouss .b-axe-c { fill: var(--t2); }
 
 /* Animations des icônes */
 .icone .a-rayons { transform-origin: center; transform-box: fill-box; animation: tourne 30s linear infinite; }
@@ -1814,6 +1824,14 @@ class MeteoCard extends HTMLElement {
         return e ? { cle: tk, lib, id: e.entity_id } : null;
       })
       .filter(Boolean);
+  }
+  // Le capteur de phase s'il existe, sinon le calcul : l'encart et le graphe
+  // montrent ainsi toujours la même lune.
+  _phaseLune(pos, c) {
+    const capteur = this._etat(c.moon_sensor);
+    return capteur && IMAGE_PHASE[capteur.state]
+      ? capteur.state
+      : PHASES[Math.round(pos.phase * 8) % 8][0];
   }
   _vigilance(e) {
     return (
@@ -2698,15 +2716,21 @@ class MeteoCard extends HTMLElement {
           : "";
         const bou =
           b != null
-            ? `<svg class="mini" width="60" height="60" viewBox="0 0 58 58">
-            <circle cx="29" cy="29" r="25" fill="none" stroke="var(--div)" stroke-width="1.5"/>
-            ${Array.from({ length: 24 }, (_, i) => {
-              const an = (i * 15 * Math.PI) / 180,
-                l = i % 6 ? 2.5 : 5;
-              return `<line x1="${(29 + Math.sin(an) * (25 - l)).toFixed(1)}" y1="${(29 - Math.cos(an) * (25 - l)).toFixed(1)}" x2="${(29 + Math.sin(an) * 25).toFixed(1)}" y2="${(29 - Math.cos(an) * 25).toFixed(1)}" stroke="var(--t2)" stroke-width="1.2" opacity="${i % 6 ? 0.5 : 1}"/>`;
+            ? `<svg class="mini bouss" width="62" height="62" viewBox="0 0 58 58">
+            <circle cx="29" cy="29" r="26" class="b-fond"/>
+            <circle cx="29" cy="29" r="26" class="b-anneau"/>
+            ${Array.from({ length: 36 }, (_, i) => {
+              if (i % 9 === 0) return "";
+              const an = (i * 10 * Math.PI) / 180,
+                l = i % 3 ? 1.6 : 3;
+              return `<line x1="${(29 + Math.sin(an) * (24.5 - l)).toFixed(1)}" y1="${(29 - Math.cos(an) * (24.5 - l)).toFixed(1)}" x2="${(29 + Math.sin(an) * 24.5).toFixed(1)}" y2="${(29 - Math.cos(an) * 24.5).toFixed(1)}" class="b-trait${i % 3 ? "" : " b-fort"}"/>`;
             }).join("")}
-            <text x="29" y="15" text-anchor="middle">N</text>
-            <g class="fleche" style="transform:rotate(${b + 180}deg)"><path d="M29 9 L35.5 31 L29 26.5 L22.5 31Z" fill="var(--accent)"/><line x1="29" y1="27" x2="29" y2="47" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" opacity=".6"/></g></svg>`
+            <text x="29" y="10.4" class="b-nord">N</text><text x="48.6" y="32" class="b-card">E</text><text x="29" y="52" class="b-card">S</text><text x="9.4" y="32" class="b-card">O</text>
+            <g class="fleche" style="transform:rotate(${b + 180}deg)">
+              <path d="M29 15 L33 29 L29 27.2 L25 29Z" class="b-pointe"/>
+              <path d="M29 43 L31.8 29 L29 30.8 L26.2 29Z" class="b-queue"/>
+            </g>
+            <circle cx="29" cy="29" r="2.8" class="b-axe"/><circle cx="29" cy="29" r="1" class="b-axe-c"/></svg>`
             : "";
         out.push(
           tuile(
@@ -2949,8 +2973,7 @@ class MeteoCard extends HTMLElement {
         const hs = interp(soleil),
           hl = interp(lune);
         const pos = lunePosition(quand, lat, lon);
-        const imgLune =
-          FLUENT[IMAGE_PHASE[PHASES[Math.round(pos.phase * 8) % 8][0]]];
+        const imgLune = FLUENT[IMAGE_PHASE[this._phaseLune(pos, c)]];
         // Hauteur fixe quelle que soit la largeur : le tracé s'étire, les astres et
         // les heures sont posés en HTML pour ne pas se déformer.
         const astre = (img, h, taille, cls) =>
@@ -2978,8 +3001,7 @@ class MeteoCard extends HTMLElement {
         out.push(`<div class="pan tuile tuile-large" ${c.sun ? `data-entite="${esc(c.sun)}"` : ""}>
           <div class="lib"><ha-icon icon="mdi:weather-sunset"></ha-icon>Soleil et lune${duree != null ? `<span class="lib-droite">${Math.floor(duree / 60)} h ${String(duree % 60).padStart(2, "0")} de jour</span>` : ""}</div>
           ${graphe}
-          <div class="sg-legende">${item("crep", "Aube", aube)}${item("jour", "Lever", lever)}${item("jour", "Coucher", coucher)}${item("crep", "Crépuscule", crepuscule)}
-            <span><img class="sg-cle-astre" src="${imgLune}" alt=""><i class="sg-cle-lune"></i>Lune</span></div>
+          <div class="sg-legende">${item("crep", "Aube", aube)}${item("jour", "Lever", lever)}${item("jour", "Coucher", coucher)}${item("crep", "Crépuscule", crepuscule)}</div>
         </div>`);
       }
       if (nom === "moon") {
@@ -2987,10 +3009,7 @@ class MeteoCard extends HTMLElement {
         if (cfg.latitude == null) continue;
         const pos = lunePosition(quand, cfg.latitude, cfg.longitude);
         const capteur = this._etat(c.moon_sensor);
-        const cle =
-          capteur && IMAGE_PHASE[capteur.state]
-            ? capteur.state
-            : PHASES[Math.round(pos.phase * 8) % 8][0];
+        const cle = this._phaseLune(pos, c);
         const nomPhase = PHASES.find(([k]) => k === cle)[1];
         const minuit = new Date(
           quand.getTime() -
