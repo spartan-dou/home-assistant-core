@@ -600,6 +600,7 @@ class Ciel {
       vent: 0,
       cap: 0,
       givre: 0,
+      chaleur: 0,
       statique: false,
     };
     this._boucle = (t) => this._frame(t);
@@ -1117,7 +1118,42 @@ class Ciel {
       }
     }
     if (this.p.givre > 0) this._dessinerGivre(c, dt, s);
+    if (this.p.chaleur > 0) this._dessinerChaleur(c, s);
   }
+  // Chaleur : voile chaud sur l'en-tête et ondulations de mirage qui montent.
+  _dessinerChaleur(c, s) {
+    const w = this.w,
+      k = this.p.chaleur,
+      zone = Math.min(this.h, 380);
+    const g = c.createLinearGradient(0, 0, 0, zone);
+    g.addColorStop(0, `rgba(255,170,70,${0.3 * k})`);
+    g.addColorStop(0.6, `rgba(255,120,40,${0.2 * k})`);
+    g.addColorStop(1, "rgba(255,110,30,0)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, zone);
+    if (this.p.statique) return;
+    c.save();
+    c.lineWidth = 2;
+    for (let i = 0, n = 8; i < n; i++) {
+      const p = (s * 0.05 + i / n) % 1,
+        y = zone * (1 - p),
+        a = Math.sin(p * Math.PI) * 0.22 * k,
+        lo = 34 + i * 8,
+        amp = 1.5 + p * 4;
+      c.strokeStyle = `rgba(255,238,205,${a})`;
+      c.beginPath();
+      for (let x = 0; x <= w; x += 6) {
+        const yy =
+          y +
+          Math.sin(x / lo + s * 2.2 + i) * amp +
+          Math.sin(x / 17 + s * 3.1) * 1.2;
+        x ? c.lineTo(x, yy) : c.moveTo(x, yy);
+      }
+      c.stroke();
+    }
+    c.restore();
+  }
+
   // Givre : cristaux tracés une fois dans un canvas hors écran, qui apparaissent
   // en fondu ; seuls quelques reflets sont animés.
   _dessinerGivre(c, dt, s) {
@@ -1134,22 +1170,29 @@ class Ciel {
       const r = Math.random,
         prof = 18 + 40 * k,
         reflets = [];
-      for (const [x0, y0, x1, y1] of [
-        [0, 0, 0, h],
-        [w, 0, w, h],
-        [0, 0, w, 0],
-        [0, h, w, h],
-      ]) {
-        const v = g.createLinearGradient(
-          x0 === x1 ? x0 : 0,
-          y0 === y1 ? y0 : 0,
-          x0 === x1 ? (x0 ? x0 - prof : prof) : 0,
-          y0 === y1 ? (y0 ? y0 - prof : prof) : 0,
-        );
-        v.addColorStop(0, `rgba(225,240,255,${0.32 * k})`);
+      // Bord irrégulier : une profondeur qui ondule le long du périmètre, faite de
+      // taches rondes plutôt que de dégradés droits.
+      const perim = 2 * (w + h),
+        ph = [r() * 6.28, r() * 6.28, r() * 6.28];
+      const bruit = (d) =>
+        0.55 +
+        0.25 * Math.sin(d / 37 + ph[0]) +
+        0.15 * Math.sin(d / 13 + ph[1]) +
+        0.1 * Math.sin(d / 5.3 + ph[2]);
+      const surBord = (d) => {
+        if (d < w) return [d, 0, Math.PI / 2];
+        if ((d -= w) < h) return [w, d, Math.PI];
+        if ((d -= h) < w) return [w - d, h, -Math.PI / 2];
+        return [0, h - (d - w), 0];
+      };
+      for (let d = 0; d < perim; d += 7) {
+        const [x, y] = surBord(d),
+          rr = prof * (0.35 + bruit(d) * 0.9) * (0.8 + r() * 0.4);
+        const v = g.createRadialGradient(x, y, 0, x, y, rr);
+        v.addColorStop(0, `rgba(225,240,255,${0.13 * k})`);
         v.addColorStop(1, "rgba(225,240,255,0)");
         g.fillStyle = v;
-        g.fillRect(0, 0, w, h);
+        g.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
       }
       g.lineCap = "round";
       const branche = (x, y, an, l, ep, n) => {
@@ -1173,24 +1216,21 @@ class Ciel {
           branche(px, py, an - Math.PI / 3, sl, ep * 0.6, n - 1);
         }
       };
-      const perim = 2 * (w + h),
-        nb = Math.round((perim / 9) * (0.4 + 0.6 * k));
+      const nb = Math.round((perim / 9) * (0.4 + 0.6 * k));
       for (let i = 0; i < nb; i++) {
-        let d = r() * perim,
-          x,
-          y,
-          an;
-        if (d < w) [x, y, an] = [d, 0, Math.PI / 2];
-        else if ((d -= w) < h) [x, y, an] = [w, d, Math.PI];
-        else if ((d -= h) < w) [x, y, an] = [w - d, h, -Math.PI / 2];
-        else [x, y, an] = [0, h - (d - w), 0];
+        const d = r() * perim,
+          [x, y, an] = surBord(d);
         // Plus dense et plus long dans les coins, comme sur une vitre.
         const coin = Math.max(
           1 - Math.min(x, w - x) / 90,
           1 - Math.min(y, h - y) / 90,
           0,
         );
-        const l = (4 + r() * 12) * (0.5 + 0.7 * k) * (1 + coin * 1.6);
+        const l =
+          (4 + r() * 12) *
+          (0.5 + 0.7 * k) *
+          (1 + coin * 1.6) *
+          (0.4 + bruit(d));
         branche(x, y, an + (r() - 0.5) * 1.3, l, 0.9, coin > 0.4 ? 3 : 2);
       }
       for (let i = 0; i < 6 * k; i++) {
@@ -1217,7 +1257,11 @@ class Ciel {
         }
         g.stroke();
       }
-      this._givre = { cv, reflets: reflets.sort(() => r() - 0.5).slice(0, 18), age: 0 };
+      this._givre = {
+        cv,
+        reflets: reflets.sort(() => r() - 0.5).slice(0, 18),
+        age: 0,
+      };
     }
     const gv = this._givre;
     gv.age += dt || 0;
@@ -1587,17 +1631,12 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
 .mini { flex: none; overflow: visible; }
 .mini text { font-size: 9px; fill: var(--t2); font-weight: 700; }
 .fleche { transition: transform 1s cubic-bezier(.3,1.5,.6,1); transform-origin: 29px 29px; }
-.bouss .b-fond { fill: color-mix(in srgb, var(--accent) 9%, transparent); }
-.bouss .b-anneau { fill: none; stroke: color-mix(in srgb, var(--accent) 35%, transparent); stroke-width: 1.4; }
-.bouss .b-trait { stroke: var(--t2); stroke-width: 1; opacity: .35; stroke-linecap: round; }
-.bouss .b-trait.b-fort { opacity: .7; stroke-width: 1.3; }
-.bouss text { font-size: 8px; text-anchor: middle; }
-.bouss .b-card { fill: var(--t2); font-weight: 600; opacity: .8; }
-.bouss .b-nord { fill: #ff6b5b; font-weight: 800; }
+.bouss .b-rose { fill: var(--t2); opacity: .22; }
+.bouss .b-anneau { fill: none; stroke: var(--div); stroke-width: 1; }
+.bouss .b-nord { font-size: 7px; text-anchor: middle; fill: var(--t2); font-weight: 700; }
 .bouss .b-pointe { fill: var(--accent); }
-.bouss .b-queue { fill: var(--t2); opacity: .45; }
+.bouss .b-queue { fill: var(--accent); opacity: .4; }
 .bouss .b-axe { fill: var(--accent); }
-.bouss .b-axe-c { fill: var(--t2); }
 
 /* Animations des icônes */
 .icone .a-rayons { transform-origin: center; transform-box: fill-box; animation: tourne 30s linear infinite; }
@@ -2227,6 +2266,10 @@ class MeteoCard extends HTMLElement {
           ? num(sel.type === "h" ? sel.f.temperature : sel.f.templow)
           : this._temp(w);
         return t == null ? 0 : borne((0.5 - t) / 5, 0, 1);
+      })(),
+      chaleur: (() => {
+        const t = sel ? num(sel.f.temperature) : this._temp(w);
+        return t == null ? 0 : borne((t - 27) / 8, 0, 1);
       })(),
       statique: !!window.matchMedia?.("(prefers-reduced-motion: reduce)")
         .matches,
@@ -2858,20 +2901,14 @@ class MeteoCard extends HTMLElement {
         const bou =
           b != null
             ? `<svg class="mini bouss" width="62" height="62" viewBox="0 0 58 58">
-            <circle cx="29" cy="29" r="26" class="b-fond"/>
-            <circle cx="29" cy="29" r="26" class="b-anneau"/>
-            ${Array.from({ length: 36 }, (_, i) => {
-              if (i % 9 === 0) return "";
-              const an = (i * 10 * Math.PI) / 180,
-                l = i % 3 ? 1.6 : 3;
-              return `<line x1="${(29 + Math.sin(an) * (24.5 - l)).toFixed(1)}" y1="${(29 - Math.cos(an) * (24.5 - l)).toFixed(1)}" x2="${(29 + Math.sin(an) * 24.5).toFixed(1)}" y2="${(29 - Math.cos(an) * 24.5).toFixed(1)}" class="b-trait${i % 3 ? "" : " b-fort"}"/>`;
-            }).join("")}
-            <text x="29" y="10.4" class="b-nord">N</text><text x="48.6" y="32" class="b-card">E</text><text x="29" y="52" class="b-card">S</text><text x="9.4" y="32" class="b-card">O</text>
+            <g class="b-rose">${[0, 90, 180, 270].map((r) => `<path transform="rotate(${r} 29 29)" d="M29 7 L32 26 L29 29 L26 26Z"/>`).join("")}${[45, 135, 225, 315].map((r) => `<path transform="rotate(${r} 29 29)" d="M29 13 L30.8 27 L29 29 L27.2 27Z"/>`).join("")}</g>
+            <circle cx="29" cy="29" r="22.5" class="b-anneau"/>
+            <text x="29" y="4.6" class="b-nord">N</text>
             <g class="fleche" style="transform:rotate(${b + 180}deg)">
-              <path d="M29 15 L33 29 L29 27.2 L25 29Z" class="b-pointe"/>
-              <path d="M29 43 L31.8 29 L29 30.8 L26.2 29Z" class="b-queue"/>
+              <path d="M29 9 L33.4 27 L29 24.8 L24.6 27Z" class="b-pointe"/>
+              <path d="M29 47 L31.2 31 L29 32.4 L26.8 31Z" class="b-queue"/>
             </g>
-            <circle cx="29" cy="29" r="2.8" class="b-axe"/><circle cx="29" cy="29" r="1" class="b-axe-c"/></svg>`
+            <circle cx="29" cy="29" r="2.2" class="b-axe"/></svg>`
             : "";
         out.push(
           tuile(
