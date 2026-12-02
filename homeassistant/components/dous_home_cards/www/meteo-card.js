@@ -1688,6 +1688,10 @@ canvas.fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
 @keyframes battre { 50% { opacity: .35; } }
 @keyframes apparait { from { opacity: 0; transform: translateY(8px); } }
 .corps > * { animation: apparait .5s ease-out backwards; }
+ha-card.charge .corps > * { opacity: .45; transition: opacity .25s; }
+.lieu-bouton.attente .bascule { animation: tourne-lieu .9s linear infinite; }
+@keyframes tourne-lieu { to { transform: rotate(360deg); } }
+@keyframes revient { from { opacity: .45; } }
 .corps > *:nth-child(2) { animation-delay: .06s; } .corps > *:nth-child(3) { animation-delay: .12s; } .corps > *:nth-child(4) { animation-delay: .18s; } .corps > *:nth-child(5) { animation-delay: .24s; }
 @media (prefers-reduced-motion: reduce) { .icone *, .corps > *, .horloge .sec, .alerte ha-icon { animation: none !important; } }
 
@@ -1972,6 +1976,13 @@ class MeteoCard extends HTMLElement {
     this._fcMaison = { hourly: null, daily: null };
     this._recalculer();
     this._signature = null;
+    if (this._carte) {
+      this._attente = Date.now() + 6000;
+      this._carte.classList.add("charge");
+      this.shadowRoot.querySelector("[data-mode]")?.classList.add("attente");
+      clearTimeout(this._finAttente);
+      this._finAttente = setTimeout(() => this._planifier(), 6100);
+    }
     this._abonner();
     this._planifier();
   }
@@ -2182,6 +2193,15 @@ class MeteoCard extends HTMLElement {
   /* ─── Rendu ─── */
   _dessiner() {
     if (!this._hass || !this._config) return;
+    // Après un changement de lieu, l'ancien affichage reste en place, estompé,
+    // jusqu'à ce que les deux prévisions soient là : rien ne se vide ni ne saute.
+    if (this._attente) {
+      const pret = this._fcMaison.hourly && this._fcMaison.daily;
+      if (!pret && Date.now() < this._attente) return;
+      this._attente = 0;
+      this._carte?.classList.remove("charge");
+      this._revient = true;
+    }
     if (!this.shadowRoot) this._squelette();
     const c = this._config,
       w = this._hass.states[c.entity];
@@ -2247,7 +2267,13 @@ class MeteoCard extends HTMLElement {
     if (this._dejaRendu)
       this._corps
         .querySelectorAll(":scope > *")
-        .forEach((e) => (e.style.animation = "none"));
+        .forEach(
+          (e) =>
+            (e.style.animation = this._revient
+              ? "revient .35s ease-out"
+              : "none"),
+        );
+    this._revient = false;
     this._dejaRendu = true;
 
     const h0 = sel ? sel.f : (this._fc.hourly || [])[0];
