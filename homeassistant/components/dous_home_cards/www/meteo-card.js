@@ -599,6 +599,7 @@ class Ciel {
       intensite: 1,
       vent: 0,
       cap: 0,
+      givre: 0,
       statique: false,
     };
     this._boucle = (t) => this._frame(t);
@@ -610,15 +611,19 @@ class Ciel {
     this.cv.width = Math.round(w * dpr);
     this.cv.height = Math.round(h * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this._givre = null;
     this._construire();
   }
   regler(p) {
     const avant = `${this.p.cond}|${this.p.nuit}|${this.p.intensite.toFixed(2)}`;
+    const givreAvant = this.p.givre;
     Object.assign(this.p, p);
     if (
       avant !== `${this.p.cond}|${this.p.nuit}|${this.p.intensite.toFixed(2)}`
     )
       this._construire();
+    if (Math.abs((this.p.givre || 0) - (givreAvant || 0)) > 0.05)
+      this._givre = null;
   }
   demarrer() {
     if (this.actif) return;
@@ -1111,6 +1116,136 @@ class Ciel {
         if (a <= 0) this.eclair = null;
       }
     }
+    if (this.p.givre > 0) this._dessinerGivre(c, dt, s);
+  }
+  // Givre : cristaux tracés une fois dans un canvas hors écran, qui apparaissent
+  // en fondu ; seuls quelques reflets sont animés.
+  _dessinerGivre(c, dt, s) {
+    const w = this.w,
+      h = this.h,
+      k = this.p.givre;
+    if (!this._givre) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      const g = cv.getContext("2d");
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const r = Math.random,
+        prof = 18 + 40 * k,
+        reflets = [];
+      for (const [x0, y0, x1, y1] of [
+        [0, 0, 0, h],
+        [w, 0, w, h],
+        [0, 0, w, 0],
+        [0, h, w, h],
+      ]) {
+        const v = g.createLinearGradient(
+          x0 === x1 ? x0 : 0,
+          y0 === y1 ? y0 : 0,
+          x0 === x1 ? (x0 ? x0 - prof : prof) : 0,
+          y0 === y1 ? (y0 ? y0 - prof : prof) : 0,
+        );
+        v.addColorStop(0, `rgba(225,240,255,${0.32 * k})`);
+        v.addColorStop(1, "rgba(225,240,255,0)");
+        g.fillStyle = v;
+        g.fillRect(0, 0, w, h);
+      }
+      g.lineCap = "round";
+      const branche = (x, y, an, l, ep, n) => {
+        const x2 = x + Math.cos(an) * l,
+          y2 = y + Math.sin(an) * l;
+        g.lineWidth = ep;
+        g.strokeStyle = `rgba(240,248,255,${0.22 + 0.28 * r()})`;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x2, y2);
+        g.stroke();
+        if (n <= 0) {
+          if (r() < 0.25) reflets.push([x2, y2, r() * 6.28]);
+          return;
+        }
+        for (let t = 0.3; t < 0.95; t += 0.22 + r() * 0.2) {
+          const px = x + (x2 - x) * t,
+            py = y + (y2 - y) * t,
+            sl = l * (0.25 + r() * 0.25) * (1 - t * 0.5);
+          branche(px, py, an + Math.PI / 3, sl, ep * 0.6, n - 1);
+          branche(px, py, an - Math.PI / 3, sl, ep * 0.6, n - 1);
+        }
+      };
+      const perim = 2 * (w + h),
+        nb = Math.round((perim / 9) * (0.4 + 0.6 * k));
+      for (let i = 0; i < nb; i++) {
+        let d = r() * perim,
+          x,
+          y,
+          an;
+        if (d < w) [x, y, an] = [d, 0, Math.PI / 2];
+        else if ((d -= w) < h) [x, y, an] = [w, d, Math.PI];
+        else if ((d -= h) < w) [x, y, an] = [w - d, h, -Math.PI / 2];
+        else [x, y, an] = [0, h - (d - w), 0];
+        // Plus dense et plus long dans les coins, comme sur une vitre.
+        const coin = Math.max(
+          1 - Math.min(x, w - x) / 90,
+          1 - Math.min(y, h - y) / 90,
+          0,
+        );
+        const l = (4 + r() * 12) * (0.5 + 0.7 * k) * (1 + coin * 1.6);
+        branche(x, y, an + (r() - 0.5) * 1.3, l, 0.9, coin > 0.4 ? 3 : 2);
+      }
+      for (let i = 0; i < 6 * k; i++) {
+        const bord = r() * 4,
+          e = 4 + r() * prof * 0.5,
+          t = r();
+        const [x, y] =
+          bord < 1
+            ? [t * w, e]
+            : bord < 2
+              ? [w - e, t * h]
+              : bord < 3
+                ? [t * w, h - e]
+                : [e, t * h];
+        const rr = 1.8 + r() * 2.4,
+          a0 = r();
+        g.strokeStyle = "rgba(245,250,255,.45)";
+        g.lineWidth = 0.8;
+        g.beginPath();
+        for (let j = 0; j < 3; j++) {
+          const an = a0 + (j * Math.PI) / 3;
+          g.moveTo(x - Math.cos(an) * rr, y - Math.sin(an) * rr);
+          g.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr);
+        }
+        g.stroke();
+      }
+      this._givre = { cv, reflets: reflets.sort(() => r() - 0.5).slice(0, 18), age: 0 };
+    }
+    const gv = this._givre;
+    gv.age += dt || 0;
+    const fondu = this.p.statique ? 1 : Math.min(1, gv.age / 2.5);
+    c.save();
+    c.globalAlpha = fondu;
+    c.drawImage(gv.cv, 0, 0, w, h);
+    if (!this.p.statique)
+      for (const [x, y, ph] of gv.reflets) {
+        const a = Math.max(0, Math.sin(s * 1.3 + ph * 7)) ** 6;
+        if (a < 0.05) continue;
+        const rr = 1.5 + a * 3.5;
+        c.globalAlpha = fondu * a;
+        c.fillStyle = "#fff";
+        c.beginPath();
+        c.moveTo(x - rr, y);
+        c.lineTo(x, y - 0.6);
+        c.lineTo(x + rr, y);
+        c.lineTo(x, y + 0.6);
+        c.closePath();
+        c.moveTo(x, y - rr);
+        c.lineTo(x + 0.6, y);
+        c.lineTo(x, y + rr);
+        c.lineTo(x - 0.6, y);
+        c.closePath();
+        c.fill();
+      }
+    c.restore();
   }
   _eclabousser(x, y, z) {
     if (this.eclats.length > 160) return;
@@ -2087,6 +2222,12 @@ class MeteoCard extends HTMLElement {
       intensite,
       vent: num((sel ? sel.f : w.attributes).wind_speed) || 0,
       cap: num((sel ? sel.f : w.attributes).wind_bearing) || 0,
+      givre: (() => {
+        const t = sel
+          ? num(sel.type === "h" ? sel.f.temperature : sel.f.templow)
+          : this._temp(w);
+        return t == null ? 0 : borne((0.5 - t) / 5, 0, 1);
+      })(),
       statique: !!window.matchMedia?.("(prefers-reduced-motion: reduce)")
         .matches,
     });
