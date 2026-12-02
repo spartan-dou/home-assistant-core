@@ -1,0 +1,25 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Locatie is al geconfigureerd",
+      "unknown": "Onverwachte fout"
+    },
+    "error": {
+      "empty": "Geen resultaat bij het zoeken naar een stad: controleer het veld stad"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Stad"
+        },
+        "description": "Er zijn verschillende steden die aan je zoekopdracht voldoen."
+      },
+      "user": {
+        "data": {
+          "city": "Stad"
+        },
+        "description": "Zoek de stad waarvoor je weersvoorspellingen wilt zien."
+      }
+    }
+  }
+}

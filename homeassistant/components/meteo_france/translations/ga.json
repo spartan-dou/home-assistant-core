@@ -1,0 +1,23 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Tá an suíomh cumraithe cheana féin",
+      "unknown": "Earráid gan choinne"
+    },
+    "error": {
+      "empty": "Gan aon toradh i gcuardach cathrach: seiceáil an réimse cathrach le do thoil"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Cathair"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Cathair"
+        }
+      }
+    }
+  }
+}

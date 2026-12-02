@@ -1,0 +1,25 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "위치가 이미 구성되었습니다",
+      "unknown": "예상치 못한 오류가 발생했습니다"
+    },
+    "error": {
+      "empty": "도시 검색 결과가 없습니다. 도시 필드를 확인하세요."
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "도시"
+        },
+        "description": "검색 결과와 일치하는 도시가 여러 곳 있습니다."
+      },
+      "user": {
+        "data": {
+          "city": "도시"
+        },
+        "description": "날씨 예보를 확인할 도시를 검색하세요."
+      }
+    }
+  }
+}

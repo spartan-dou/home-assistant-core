@@ -1,0 +1,8 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "תצורת המיקום כבר נקבעה",
+      "unknown": "שגיאה בלתי צפויה"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Lokacija je već konfigurisana",
+      "unknown": "Neočekivana greška"
+    },
+    "error": {
+      "empty": "Nema rezultata u pretrazi grada: proverite polje za grad"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Grad"
+        },
+        "description": "Nekoliko gradova odgovara vašoj pretrazi."
+      },
+      "user": {
+        "data": {
+          "city": "Grad"
+        },
+        "description": "Pretražite grad za koji želite vremensku prognozu."
+      }
+    }
+  }
+}

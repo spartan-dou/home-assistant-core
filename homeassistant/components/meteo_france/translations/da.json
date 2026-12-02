@@ -1,0 +1,15 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Lokalitet er allerede konfigureret",
+      "unknown": "Uventet fejl"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "city": "By"
+        }
+      }
+    }
+  }
+}

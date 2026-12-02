@@ -1,0 +1,25 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "ロケーションはすでに設定されています",
+      "unknown": "予期しないエラー"
+    },
+    "error": {
+      "empty": "都市検索の結果はありません: 都市のフィールドを確認してください"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "都市"
+        },
+        "description": "検索条件に一致する都市が複数あります。"
+      },
+      "user": {
+        "data": {
+          "city": "都市"
+        },
+        "description": "天気予報を確認したい都市を検索してください。"
+      }
+    }
+  }
+}

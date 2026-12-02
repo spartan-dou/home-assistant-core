@@ -1,0 +1,23 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Plasseringen er allerede konfigurert",
+      "unknown": "Uventet feil"
+    },
+    "error": {
+      "empty": "Ingen resultater i bysøk: vennligst sjekk byfeltet"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "By"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "By"
+        }
+      }
+    }
+  }
+}

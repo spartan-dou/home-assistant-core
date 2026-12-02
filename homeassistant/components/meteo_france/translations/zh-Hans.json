@@ -1,0 +1,23 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "地点已配置",
+      "unknown": "意外错误"
+    },
+    "error": {
+      "empty": "城市搜索没有结果：请检查城市字段"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "城市"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "城市"
+        }
+      }
+    }
+  }
+}

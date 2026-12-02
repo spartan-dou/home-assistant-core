@@ -1,12 +1,23 @@
 {
   "config": {
+    "abort": {
+      "already_configured": "L'emplacement est déjà configuré",
+      "unknown": "Erreur inattendue"
+    },
     "error": {
+      "empty": "Aucun résultat dans la recherche par ville : veuillez vérifier le champ de la ville",
       "city_or_tracker": "Indiquez une ville ou choisissez une personne ou un traceur à suivre",
       "no_position": "Cette entité n'a pas de position GPS"
     },
     "step": {
+      "cities": {
+        "data": {
+          "city": "Ville"
+        }
+      },
       "user": {
         "data": {
+          "city": "Ville",
           "tracked_entity": "Ou suivre une personne ou un traceur"
         },
         "data_description": {

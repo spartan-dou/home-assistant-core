@@ -1,0 +1,23 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "La posizione è già configurata",
+      "unknown": "Errore imprevisto"
+    },
+    "error": {
+      "empty": "Nessun risultato nella ricerca della città: controlla il campo città"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Città"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Città"
+        }
+      }
+    }
+  }
+}

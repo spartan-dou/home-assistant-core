@@ -1,0 +1,23 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "La ubicació ja està configurada",
+      "unknown": "Error inesperat"
+    },
+    "error": {
+      "empty": "No s'ha trobat cap resultat en la cerca de la ciutat: comprova el camp ciutat"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Ciutat"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Ciutat"
+        }
+      }
+    }
+  }
+}

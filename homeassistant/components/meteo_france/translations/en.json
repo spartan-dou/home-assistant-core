@@ -1,0 +1,31 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Location is already configured",
+            "unknown": "Unexpected error"
+        },
+        "error": {
+            "city_or_tracker": "Enter a city or choose a person or device tracker to follow",
+            "empty": "No result in city search: please check the city field",
+            "no_position": "This entity has no GPS position"
+        },
+        "step": {
+            "cities": {
+                "data": {
+                    "city": "City"
+                },
+                "description": "Choose your city from the list"
+            },
+            "user": {
+                "data": {
+                    "city": "City",
+                    "tracked_entity": "Or follow a person or device tracker"
+                },
+                "data_description": {
+                    "tracked_entity": "The forecast follows its GPS position instead of a city; the city is then ignored."
+                },
+                "description": "Enter the postal code (only for France, recommended) or city name"
+            }
+        }
+    }
+}

@@ -1,0 +1,25 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Místo je již nastaveno",
+      "unknown": "Neočekávaná chyba"
+    },
+    "error": {
+      "empty": "Žádný výsledek při hledání města: zkontrolujte pole Město"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Město"
+        },
+        "description": "Vašemu vyhledávání odpovídá několik měst."
+      },
+      "user": {
+        "data": {
+          "city": "Město"
+        },
+        "description": "Vyhledejte město, pro které chcete předpověď počasí."
+      }
+    }
+  }
+}

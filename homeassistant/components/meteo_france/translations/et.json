@@ -1,0 +1,23 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Asukoht on juba määratud",
+      "unknown": "Tundmatu viga"
+    },
+    "error": {
+      "empty": "Otsingus tulemusi pole: kontrolli linna nime"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Linn"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Linn"
+        }
+      }
+    }
+  }
+}

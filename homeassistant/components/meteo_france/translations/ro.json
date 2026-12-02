@@ -1,0 +1,18 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Locația este deja configurată",
+      "unknown": "Eroare neașteptată"
+    },
+    "error": {
+      "empty": "Niciun rezultat la căutarea orașului: te rugăm să verifici câmpul Oraș"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "city": "Oraș"
+        }
+      }
+    }
+  }
+}

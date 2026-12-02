@@ -1,0 +1,25 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Standort ist bereits konfiguriert",
+      "unknown": "Unerwarteter Fehler"
+    },
+    "error": {
+      "empty": "Kein Ergebnis bei der Stadtsuche: Bitte überprüfe das Stadt-Feld"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Stadt"
+        },
+        "description": "Mehrere Städte entsprechen deiner Suche."
+      },
+      "user": {
+        "data": {
+          "city": "Stadt"
+        },
+        "description": "Suche nach der Stadt, für die du Wettervorhersagen erhalten möchtest."
+      }
+    }
+  }
+}

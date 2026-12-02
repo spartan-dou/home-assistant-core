@@ -1,0 +1,23 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Vieta jau sukonfigūruota",
+      "unknown": "Netikėta klaida"
+    },
+    "error": {
+      "empty": "Miesto paieškoje rezultatų nėra: patikrinkite miesto lauką"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Miestas"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Miestas"
+        }
+      }
+    }
+  }
+}

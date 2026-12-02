@@ -1,0 +1,25 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "A localização já está configurada",
+      "unknown": "Erro inesperado"
+    },
+    "error": {
+      "empty": "Nenhum resultado na pesquisa da cidade: verifique o campo da cidade"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Cidade"
+        },
+        "description": "Várias cidades correspondem à sua pesquisa."
+      },
+      "user": {
+        "data": {
+          "city": "Cidade"
+        },
+        "description": "Pesquise a cidade para a qual você deseja a previsão do tempo."
+      }
+    }
+  }
+}

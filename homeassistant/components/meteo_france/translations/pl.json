@@ -1,0 +1,23 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Lokalizacja jest już skonfigurowana",
+      "unknown": "Nieoczekiwany błąd"
+    },
+    "error": {
+      "empty": "Brak wyników: sprawdź nazwę w polu miasta"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Miasto"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Miasto"
+        }
+      }
+    }
+  }
+}

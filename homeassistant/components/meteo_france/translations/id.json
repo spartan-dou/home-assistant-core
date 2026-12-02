@@ -1,0 +1,23 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Lokasi sudah dikonfigurasi",
+      "unknown": "Kesalahan tak terduga"
+    },
+    "error": {
+      "empty": "Tidak ada hasil dalam penelusuran kota: periksa bidang isian kota"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Kota"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Kota"
+        }
+      }
+    }
+  }
+}

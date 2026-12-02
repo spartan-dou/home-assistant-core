@@ -1,0 +1,25 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Platsen är redan konfigurerad",
+      "unknown": "Oväntat fel"
+    },
+    "error": {
+      "empty": "Ingen träff i stadssökningen. Kontrollera stadsfältet."
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Stad"
+        },
+        "description": "Flera städer matchar din sökning."
+      },
+      "user": {
+        "data": {
+          "city": "Stad"
+        },
+        "description": "Sök efter den stad som du vill ha väderprognoser för."
+      }
+    }
+  }
+}

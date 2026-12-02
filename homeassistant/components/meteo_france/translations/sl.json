@@ -1,0 +1,15 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Lokacija je že nastavljena",
+      "unknown": "Nepričakovana napaka"
+    },
+    "step": {
+      "user": {
+        "data": {
+          "city": "Mesto"
+        }
+      }
+    }
+  }
+}

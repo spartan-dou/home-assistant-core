@@ -1,0 +1,25 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "A hely már konfigurálva van",
+      "unknown": "Váratlan hiba"
+    },
+    "error": {
+      "empty": "Nincs eredmény a városkeresésben: ellenőrizze a város mezőt"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Város"
+        },
+        "description": "Több város is megfelel a keresésnek."
+      },
+      "user": {
+        "data": {
+          "city": "Város"
+        },
+        "description": "Keresse meg a várost, amelyhez időjárás-előrejelzést szeretne."
+      }
+    }
+  }
+}

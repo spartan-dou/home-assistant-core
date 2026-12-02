@@ -1,0 +1,25 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Umiestnenie už je nakonfigurované",
+      "unknown": "Neočakávaná chyba"
+    },
+    "error": {
+      "empty": "Žiadny výsledok pri hľadaní mesta: skontrolujte pole mesta"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Mesto"
+        },
+        "description": "Vášmu vyhľadávaniu zodpovedá niekoľko miest."
+      },
+      "user": {
+        "data": {
+          "city": "Mesto"
+        },
+        "description": "Vyhľadajte mesto, pre ktoré chcete predpoveď počasia."
+      }
+    }
+  }
+}
