@@ -1,0 +1,22 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "A localización xa está configurada"
+    },
+    "error": {
+      "empty": "Sen resultados na busca da cidade: comproba o campo da cidade"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Cidade"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Cidade"
+        }
+      }
+    }
+  }
+}

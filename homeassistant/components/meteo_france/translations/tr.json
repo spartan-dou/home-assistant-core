@@ -1,0 +1,22 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Konum zaten yapılandırılmış"
+    },
+    "error": {
+      "empty": "Şehir aramasında sonuç yok: lütfen şehir alanını kontrol edin"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Şehir"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Şehir"
+        }
+      }
+    }
+  }
+}

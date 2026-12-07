@@ -1,0 +1,22 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Vị trí đã được cấu hình"
+    },
+    "error": {
+      "empty": "Không có kết quả trong tìm kiếm thành phố: vui lòng kiểm tra trường thành phố"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Thành phố"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Thành phố"
+        }
+      }
+    }
+  }
+}

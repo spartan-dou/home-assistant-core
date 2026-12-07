@@ -1,0 +1,19 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Kokapena dagoeneko konfiguratuta dago"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Hiria"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Hiria"
+        }
+      }
+    }
+  }
+}

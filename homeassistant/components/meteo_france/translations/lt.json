@@ -1,0 +1,77 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Vieta jau sukonfigūruota"
+    },
+    "error": {
+      "cannot_connect": "Nepavyko prisijungti",
+      "empty": "Miesto paieškoje rezultatų nėra: patikrinkite miesto lauką"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Miestas"
+        },
+        "data_description": {
+          "city": "Miestas, kuriam norite orų prognozės."
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Miestas"
+        },
+        "data_description": {
+          "city": "Pašto kodas arba miesto pavadinimas. Pašto kodai palaikomi tik Prancūzijoje."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Debesuotumas"
+      },
+      "current_weather": {
+        "name": "Dabartiniai orai"
+      },
+      "frost_probability": {
+        "name": "Šalnos tikimybė"
+      },
+      "next_rain": {
+        "name": "Kitas lietus"
+      },
+      "rain_probability": {
+        "name": "Lietaus tikimybė"
+      },
+      "snow_probability": {
+        "name": "Sniego tikimybė"
+      },
+      "today_precipitation": {
+        "name": "Šiandienos krituliai"
+      },
+      "today_weather": {
+        "name": "Šiandienos oras"
+      },
+      "uv_index": {
+        "name": "UV indeksas"
+      },
+      "weather_alert": {
+        "name": "Orų įspėjimas",
+        "state": {
+          "green": "Žalia",
+          "orange": "Oranžinė",
+          "red": "Raudona",
+          "yellow": "Geltona"
+        }
+      },
+      "wind_gust": {
+        "name": "Vėjo gūsis"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Įkeliant duomenis iš Météo-France įvyko klaida."
+    }
+  }
+}
