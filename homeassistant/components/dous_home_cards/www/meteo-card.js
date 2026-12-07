@@ -2018,7 +2018,15 @@ class MeteoCard extends HTMLElement {
       ? capteur.state
       : PHASES[Math.round(pos.phase * 8) % 8][0];
   }
+  // Depuis HA 2026.12, l'état de l'alerte est green/yellow/orange/red ; ses
+  // attributs par phénomène restent Vert/Jaune/Orange/Rouge.
+  _niveau(e) {
+    return (
+      { green: "Vert", yellow: "Jaune", orange: "Orange", red: "Rouge" }[e] || e
+    );
+  }
   _vigilance(e) {
+    e = this._niveau(e);
     return (
       { Vert: "verte", Jaune: "jaune", Orange: "orange", Rouge: "rouge" }[e] ||
       String(e).toLowerCase()
@@ -2391,7 +2399,7 @@ class MeteoCard extends HTMLElement {
         const al = this._etat(c.alert_sensor);
         if (al)
           puces.push(
-            `<span class="puce"><span class="pastille" style="background:${{ Vert: "#4caf50", Jaune: "#ffd600", Orange: "#ff9100", Rouge: "#ff1744" }[al.state] || "#9e9e9e"}"></span>Vigilance ${esc(this._vigilance(al.state))}</span>`,
+            `<span class="puce"><span class="pastille" style="background:${{ Vert: "#4caf50", Jaune: "#ffd600", Orange: "#ff9100", Rouge: "#ff1744" }[this._niveau(al.state)] || "#9e9e9e"}"></span>Vigilance ${esc(this._vigilance(al.state))}</span>`,
           );
       }
       if (p === "frost_snow") {
@@ -2601,11 +2609,12 @@ class MeteoCard extends HTMLElement {
     const c = this._config,
       a = this._etat(c.alert_sensor);
     const couleurs = { Jaune: "#ffd600", Orange: "#ff9100", Rouge: "#ff1744" };
-    if (!a || !couleurs[a.state]) return "";
+    const niveau = a && this._niveau(a.state);
+    if (!couleurs[niveau]) return "";
     const risques = Object.entries(a.attributes)
       .filter(([, v]) => ["Jaune", "Orange", "Rouge"].includes(v))
       .map(([k]) => k);
-    return `<div class="pan alerte pleine" style="--c:${couleurs[a.state]}" data-entite="${esc(c.alert_sensor)}"><ha-icon icon="mdi:alert"></ha-icon>
+    return `<div class="pan alerte pleine" style="--c:${couleurs[niveau]}" data-entite="${esc(c.alert_sensor)}"><ha-icon icon="mdi:alert"></ha-icon>
       <div><b>Vigilance ${esc(this._vigilance(a.state))}</b>${risques.length ? ` · ${esc(risques.join(", "))}` : ""}</div></div>`;
   }
 
@@ -3110,7 +3119,7 @@ class MeteoCard extends HTMLElement {
           (a, b) => ordre[a[1]] - ordre[b[1]] || a[0].localeCompare(b[0]),
         );
         out.push(`<div class="pan tuile tuile-large" data-entite="${esc(c.alert_sensor)}">
-          <div class="lib"><ha-icon icon="mdi:alert-outline"></ha-icon>Vigilances Météo-France<span class="lib-droite"><span class="pastille" style="background:${COUL[al.state] || "#9e9e9e"}"></span> ${esc(this._vigilance(al.state))}</span></div>
+          <div class="lib"><ha-icon icon="mdi:alert-outline"></ha-icon>Vigilances Météo-France<span class="lib-droite"><span class="pastille" style="background:${COUL[this._niveau(al.state)] || "#9e9e9e"}"></span> ${esc(this._vigilance(al.state))}</span></div>
           <div class="vigilances">${risques.map(([k, v]) => `<span class="vig${v === "Vert" ? " vert" : ""}"><span class="pastille" style="background:${COUL[v]}"></span>${esc(k)}</span>`).join("")}</div></div>`);
       }
       if (nom === "sun") {
