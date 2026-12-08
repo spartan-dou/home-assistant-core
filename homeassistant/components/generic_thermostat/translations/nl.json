@@ -1,0 +1,110 @@
+{
+  "config": {
+    "error": {
+      "min_max_runtime": "De minimale looptijd moet korter zijn dan de maximale looptijd.",
+      "min_max_temp": "De minimumtemperatuur mag niet hoger zijn dan de maximumtemperatuur."
+    },
+    "step": {
+      "presets": {
+        "data": {
+          "activity_temp": "Activiteit",
+          "away_temp": "Afwezig",
+          "comfort_temp": "Comfort",
+          "eco_temp": "Eco",
+          "home_temp": "Thuis",
+          "sleep_temp": "Slapen"
+        },
+        "title": "Temperatuurpresets"
+      },
+      "user": {
+        "data": {
+          "ac_mode": "Koelmodus",
+          "cold_tolerance": "Tolerantie voor kou",
+          "cycle_cooldown": "Afkoelperiode na uitschakelen",
+          "heater": "Actuatorschakelaar",
+          "hot_tolerance": "Tolerantie voor warmte",
+          "keep_alive": "Keep-alive-interval",
+          "max_cycle_duration": "Maximale looptijd",
+          "max_temp": "Maximale doeltemperatuur",
+          "min_cycle_duration": "Minimale looptijd",
+          "min_temp": "Minimale doeltemperatuur",
+          "name": "Naam",
+          "precision": "Temperatuurprecisie",
+          "target_sensor": "Temperatuursensor",
+          "target_temp_step": "Temperatuurstap"
+        },
+        "data_description": {
+          "ac_mode": "Stel de opgegeven actuator in als koelapparaat in plaats van als verwarmingsapparaat.",
+          "cold_tolerance": "De minimale hoeveelheid verschil tussen de temperatuur die door de temperatuursensor wordt afgelezen en de doeltemperatuur die moet veranderen voordat de verwarming wordt ingeschakeld. Als de doeltemperatuur bijvoorbeeld 25 is en de tolerantie 0,5, dan wordt de verwarming ingeschakeld als de sensor onder 24,5 komt.",
+          "cycle_cooldown": "Na het uitschakelen, de minimale tijd die moet verstrijken voordat het weer kan worden ingeschakeld.",
+          "heater": "Schakelentiteit die wordt gebruikt om te koelen of te verwarmen, afhankelijk van de aircomodus.",
+          "hot_tolerance": "De minimale hoeveelheid verschil tussen de temperatuur die door de temperatuursensor wordt afgelezen en de doeltemperatuur die moet veranderen voordat de verwarming wordt uitgeschakeld. Als de doeltemperatuur bijvoorbeeld 25 is en de tolerantie 0,5, dan wordt de verwarming uitgeschakeld als de sensor gelijk is aan, of boven de 25,5 komt.",
+          "keep_alive": "Schakel de verwarming periodiek aan om te voorkomen dat apparaten hun status kwijtraken.",
+          "max_cycle_duration": "Na het inschakelen, de maximale tijd die kan verstrijken voordat het wordt uitgeschakeld.",
+          "min_cycle_duration": "Na het inschakelen, de minimale tijd die moet verstrijken voordat het weer mag worden uitgeschakeld.",
+          "precision": "Precisie waarmee de weergegeven huidige en doeltemperatuur worden afgerond. Als dit niet is ingesteld, hangt het af van de temperatuureenheid.",
+          "target_sensor": "Temperatuursensor die de huidige temperatuur weergeeft.",
+          "target_temp_step": "Stapgrootte bij het aanpassen van de doeltemperatuur. Als dit niet is ingesteld, is het gelijk aan de precisie."
+        },
+        "description": "Maak een klimaatentiteit die de temperatuur regelt via een schakelaar en sensor.",
+        "title": "Generieke thermostaat maken"
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "min_max_runtime": "De minimale looptijd moet korter zijn dan de maximale looptijd.",
+      "min_max_temp": "De minimumtemperatuur mag niet hoger zijn dan de maximumtemperatuur."
+    },
+    "step": {
+      "init": {
+        "data": {
+          "ac_mode": "Koelmodus",
+          "cold_tolerance": "Tolerantie voor kou",
+          "cycle_cooldown": "Afkoelperiode na uitschakelen",
+          "heater": "Actuatorschakelaar",
+          "hot_tolerance": "Tolerantie voor warmte",
+          "keep_alive": "Keep-alive-interval",
+          "max_cycle_duration": "Maximale looptijd",
+          "max_temp": "Maximale doeltemperatuur",
+          "min_cycle_duration": "Minimale looptijd",
+          "min_temp": "Minimale doeltemperatuur",
+          "precision": "Temperatuurprecisie",
+          "target_sensor": "Temperatuursensor",
+          "target_temp_step": "Temperatuurstap"
+        },
+        "data_description": {
+          "ac_mode": "Stel de opgegeven actuator in als koelapparaat in plaats van als verwarmingsapparaat.",
+          "cold_tolerance": "De minimale hoeveelheid verschil tussen de temperatuur die door de temperatuursensor wordt afgelezen en de doeltemperatuur die moet veranderen voordat de verwarming wordt ingeschakeld. Als de doeltemperatuur bijvoorbeeld 25 is en de tolerantie 0,5, dan wordt de verwarming ingeschakeld als de sensor onder 24,5 komt.",
+          "cycle_cooldown": "Na het uitschakelen, de minimale tijd die moet verstrijken voordat het weer kan worden ingeschakeld.",
+          "heater": "Schakelentiteit die wordt gebruikt om te koelen of te verwarmen, afhankelijk van de aircomodus.",
+          "hot_tolerance": "De minimale hoeveelheid verschil tussen de temperatuur die door de temperatuursensor wordt afgelezen en de doeltemperatuur die moet veranderen voordat de verwarming wordt uitgeschakeld. Als de doeltemperatuur bijvoorbeeld 25 is en de tolerantie 0,5, dan wordt de verwarming uitgeschakeld als de sensor gelijk is aan, of boven de 25,5 komt.",
+          "keep_alive": "Schakel de verwarming periodiek aan om te voorkomen dat apparaten hun status kwijtraken.",
+          "max_cycle_duration": "Na het inschakelen, de maximale tijd die kan verstrijken voordat het wordt uitgeschakeld.",
+          "min_cycle_duration": "Na het inschakelen, de minimale tijd die moet verstrijken voordat het weer mag worden uitgeschakeld.",
+          "precision": "Precisie waarmee de weergegeven huidige en doeltemperatuur worden afgerond. Als dit niet is ingesteld, hangt het af van de temperatuureenheid.",
+          "target_sensor": "Temperatuursensor die de huidige temperatuur weergeeft.",
+          "target_temp_step": "Stapgrootte bij het aanpassen van de doeltemperatuur. Als dit niet is ingesteld, is het gelijk aan de precisie."
+        }
+      },
+      "presets": {
+        "data": {
+          "activity_temp": "Activiteit",
+          "away_temp": "Afwezig",
+          "comfort_temp": "Comfort",
+          "eco_temp": "Eco",
+          "home_temp": "Thuis",
+          "sleep_temp": "Slapen"
+        },
+        "title": "Temperatuurpresets"
+      }
+    }
+  },
+  "services": {
+    "reload": {
+      "description": "Herlaadt generieke thermostaten vanuit de YAML-configuratie.",
+      "name": "Generieke thermostaten opnieuw laden"
+    }
+  },
+  "title": "Generieke thermostaat"
+}

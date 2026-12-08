@@ -1,0 +1,79 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Lokacija je već konfigurisana"
+    },
+    "error": {
+      "cannot_connect": "Povezivanje nije uspelo",
+      "empty": "Nema rezultata u pretrazi grada: proverite polje za grad"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Grad"
+        },
+        "data_description": {
+          "city": "Grad za koji želite vremensku prognozu."
+        },
+        "description": "Nekoliko gradova odgovara vašoj pretrazi."
+      },
+      "user": {
+        "data": {
+          "city": "Grad"
+        },
+        "data_description": {
+          "city": "Poštanski broj ili ime grada. Poštanski brojevi su podržani samo u Francuskoj."
+        },
+        "description": "Pretražite grad za koji želite vremensku prognozu."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Oblačnost"
+      },
+      "current_weather": {
+        "name": "Trenutno vreme"
+      },
+      "frost_probability": {
+        "name": "Verovatnoća mraza"
+      },
+      "next_rain": {
+        "name": "Sledeća kiša"
+      },
+      "rain_probability": {
+        "name": "Verovatnoća kiše"
+      },
+      "snow_probability": {
+        "name": "Verovatnoća snega"
+      },
+      "today_precipitation": {
+        "name": "Današnje padavine"
+      },
+      "today_weather": {
+        "name": "Današnje vreme"
+      },
+      "uv_index": {
+        "name": "UV indeks"
+      },
+      "weather_alert": {
+        "name": "Vremensko upozorenje",
+        "state": {
+          "green": "Zeleno",
+          "orange": "Narandžasto",
+          "red": "Crveno",
+          "yellow": "Žuto"
+        }
+      },
+      "wind_gust": {
+        "name": "Udari vetra"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Došlo je do greške prilikom preuzimanja podataka sa Météo-France."
+    }
+  }
+}

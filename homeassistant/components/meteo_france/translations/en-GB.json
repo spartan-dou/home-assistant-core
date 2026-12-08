@@ -1,0 +1,22 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Location is already configured"
+    },
+    "error": {
+      "empty": "No result in city search: please check the city field"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "City"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "City"
+        }
+      }
+    }
+  }
+}

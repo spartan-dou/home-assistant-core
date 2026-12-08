@@ -1,0 +1,79 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Locatie is al geconfigureerd"
+    },
+    "error": {
+      "cannot_connect": "Kan geen verbinding maken",
+      "empty": "Geen resultaat bij het zoeken naar een stad: controleer het veld stad"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Stad"
+        },
+        "data_description": {
+          "city": "De stad waarvoor je weersvoorspellingen wilt."
+        },
+        "description": "Er zijn verschillende steden die aan je zoekopdracht voldoen."
+      },
+      "user": {
+        "data": {
+          "city": "Stad"
+        },
+        "data_description": {
+          "city": "Postcode of plaatsnaam. Postcodes worden alleen in Frankrijk ondersteund."
+        },
+        "description": "Zoek de stad waarvoor je weersvoorspellingen wilt zien."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Bewolkingsgraad"
+      },
+      "current_weather": {
+        "name": "Huidig weer"
+      },
+      "frost_probability": {
+        "name": "Kans op vorst"
+      },
+      "next_rain": {
+        "name": "Volgende regen"
+      },
+      "rain_probability": {
+        "name": "Kans op regen"
+      },
+      "snow_probability": {
+        "name": "Kans op sneeuw"
+      },
+      "today_precipitation": {
+        "name": "Neerslag vandaag"
+      },
+      "today_weather": {
+        "name": "Weer vandaag"
+      },
+      "uv_index": {
+        "name": "UV-index"
+      },
+      "weather_alert": {
+        "name": "Weerwaarschuwing",
+        "state": {
+          "green": "Groen",
+          "orange": "Oranje",
+          "red": "Rood",
+          "yellow": "Geel"
+        }
+      },
+      "wind_gust": {
+        "name": "Windvlaag"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Er is een fout opgetreden bij het ophalen van gegevens van Météo-France."
+    }
+  }
+}

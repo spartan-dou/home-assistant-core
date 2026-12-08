@@ -1,0 +1,110 @@
+{
+  "config": {
+    "error": {
+      "min_max_runtime": "Minsta körtid måste vara kortare än maximal körtid.",
+      "min_max_temp": "Minimitemperaturen får inte vara högre än maxtemperaturen."
+    },
+    "step": {
+      "presets": {
+        "data": {
+          "activity_temp": "Aktivitet",
+          "away_temp": "Borta",
+          "comfort_temp": "Komfort",
+          "eco_temp": "Eko",
+          "home_temp": "Hemma",
+          "sleep_temp": "Viloläge"
+        },
+        "title": "Förinställda temperaturer"
+      },
+      "user": {
+        "data": {
+          "ac_mode": "Kylläge",
+          "cold_tolerance": "Tolerans för låg temperatur",
+          "cycle_cooldown": "Nedkylningsperiod efter körning",
+          "heater": "Omkopplare för ställdon",
+          "hot_tolerance": "Tolerans för hög temperatur",
+          "keep_alive": "Intervall för regelbunden aktivering",
+          "max_cycle_duration": "Maximal körtid",
+          "max_temp": "Högsta måltemperatur",
+          "min_cycle_duration": "Minsta körtid",
+          "min_temp": "Lägsta måltemperatur",
+          "name": "Namn",
+          "precision": "Temperaturprecision",
+          "target_sensor": "Temperatursensor",
+          "target_temp_step": "Temperatursteg"
+        },
+        "data_description": {
+          "ac_mode": "Ställ in om ställdonet ska användas för kylning i stället för uppvärmning.",
+          "cold_tolerance": "Ställ in hur långt temperaturen får sjunka under måltemperaturen innan termostaten slår på värmaren. Om måltemperaturen till exempel är 25 och toleransen är 0,5 startar värmaren när temperaturen sjunker under 24,5.",
+          "cycle_cooldown": "Den kortaste tid som måste gå efter avstängning innan enheten kan slås på igen.",
+          "heater": "Brytarentitet som används för kylning eller uppvärmning beroende på driftläge.",
+          "hot_tolerance": "Ställ in hur långt temperaturen får stiga över måltemperaturen innan termostaten stänger av värmaren. Om måltemperaturen till exempel är 25 och toleransen är 0,5 stannar värmaren när temperaturen når eller överstiger 25,5.",
+          "keep_alive": "Värmaren aktiveras regelbundet så att enheterna inte tappar sitt tillstånd.",
+          "max_cycle_duration": "Den maximala tiden från det att enheten slås på tills den stängs av.",
+          "min_cycle_duration": "Ange hur länge brytaren minst måste vara i samma läge innan den får slås av eller på igen.",
+          "precision": "Precision som används för att avrunda den visade aktuella temperaturen och måltemperaturen. Om den inte anges beror den på temperaturenheten.",
+          "target_sensor": "Temperatursensor som visar den aktuella temperaturen.",
+          "target_temp_step": "Stegstorlek som används när måltemperaturen justeras. Om den inte anges motsvarar den precisionen."
+        },
+        "description": "Skapa en klimatentitet som styr temperaturen via en brytare och en sensor.",
+        "title": "Skapa en generisk termostat"
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "min_max_runtime": "Minsta körtid måste vara kortare än maximal körtid.",
+      "min_max_temp": "Minimitemperaturen får inte vara högre än maxtemperaturen."
+    },
+    "step": {
+      "init": {
+        "data": {
+          "ac_mode": "Kylläge",
+          "cold_tolerance": "Tolerans för låg temperatur",
+          "cycle_cooldown": "Nedkylningsperiod efter körning",
+          "heater": "Omkopplare för ställdon",
+          "hot_tolerance": "Tolerans för hög temperatur",
+          "keep_alive": "Intervall för regelbunden aktivering",
+          "max_cycle_duration": "Maximal körtid",
+          "max_temp": "Högsta måltemperatur",
+          "min_cycle_duration": "Minsta körtid",
+          "min_temp": "Lägsta måltemperatur",
+          "precision": "Temperaturprecision",
+          "target_sensor": "Temperatursensor",
+          "target_temp_step": "Temperatursteg"
+        },
+        "data_description": {
+          "ac_mode": "Ställ in om ställdonet ska användas för kylning i stället för uppvärmning.",
+          "cold_tolerance": "Ställ in hur långt temperaturen får sjunka under måltemperaturen innan termostaten slår på värmaren. Om måltemperaturen till exempel är 25 och toleransen är 0,5 startar värmaren när temperaturen sjunker under 24,5.",
+          "cycle_cooldown": "Den kortaste tid som måste gå efter avstängning innan enheten kan slås på igen.",
+          "heater": "Brytarentitet som används för kylning eller uppvärmning beroende på driftläge.",
+          "hot_tolerance": "Ställ in hur långt temperaturen får stiga över måltemperaturen innan termostaten stänger av värmaren. Om måltemperaturen till exempel är 25 och toleransen är 0,5 stannar värmaren när temperaturen når eller överstiger 25,5.",
+          "keep_alive": "Värmaren aktiveras regelbundet så att enheterna inte tappar sitt tillstånd.",
+          "max_cycle_duration": "Den maximala tiden från det att enheten slås på tills den stängs av.",
+          "min_cycle_duration": "Ange hur länge brytaren minst måste vara i samma läge innan den får slås av eller på igen.",
+          "precision": "Precision som används för att avrunda den visade aktuella temperaturen och måltemperaturen. Om den inte anges beror den på temperaturenheten.",
+          "target_sensor": "Temperatursensor som visar den aktuella temperaturen.",
+          "target_temp_step": "Stegstorlek som används när måltemperaturen justeras. Om den inte anges motsvarar den precisionen."
+        }
+      },
+      "presets": {
+        "data": {
+          "activity_temp": "Aktivitet",
+          "away_temp": "Borta",
+          "comfort_temp": "Komfort",
+          "eco_temp": "Eko",
+          "home_temp": "Hemma",
+          "sleep_temp": "Viloläge"
+        },
+        "title": "Förinställda temperaturer"
+      }
+    }
+  },
+  "services": {
+    "reload": {
+      "description": "Laddar om generiska termostater från YAML-konfigurationen.",
+      "name": "Ladda om generiska termostater"
+    }
+  },
+  "title": "Generisk termostat"
+}
