@@ -1,0 +1,79 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "座標已經設定完成"
+    },
+    "error": {
+      "cannot_connect": "連線失敗",
+      "empty": "找不到相符的城市：請確認城市欄位"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "城市名稱"
+        },
+        "data_description": {
+          "city": "想要查詢天氣預報的城市。"
+        },
+        "description": "有多個城市符合搜尋條件。"
+      },
+      "user": {
+        "data": {
+          "city": "城市名稱"
+        },
+        "data_description": {
+          "city": "郵遞區號或城市名稱。郵遞區號僅支援法國。"
+        },
+        "description": "搜尋想查看天氣預報的城市。"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "雲層覆蓋"
+      },
+      "current_weather": {
+        "name": "目前天氣"
+      },
+      "frost_probability": {
+        "name": "霜凍機率"
+      },
+      "next_rain": {
+        "name": "下次降雨"
+      },
+      "rain_probability": {
+        "name": "降雨機率"
+      },
+      "snow_probability": {
+        "name": "降雪機率"
+      },
+      "today_precipitation": {
+        "name": "今日降水量"
+      },
+      "today_weather": {
+        "name": "今日天氣"
+      },
+      "uv_index": {
+        "name": "紫外線指數"
+      },
+      "weather_alert": {
+        "name": "天氣警報",
+        "state": {
+          "green": "綠色",
+          "orange": "橘色",
+          "red": "紅色",
+          "yellow": "黃色"
+        }
+      },
+      "wind_gust": {
+        "name": "陣風"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "從 Météo-France 擷取資料時發生錯誤。"
+    }
+  }
+}

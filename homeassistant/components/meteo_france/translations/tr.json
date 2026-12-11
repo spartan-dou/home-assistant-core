@@ -1,0 +1,38 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Konum zaten yapılandırılmış"
+    },
+    "error": {
+      "cannot_connect": "Bağlanma hatası",
+      "empty": "Şehir aramasında sonuç yok: lütfen şehir alanını kontrol edin"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Şehir"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Şehir"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "weather_alert": {
+        "state": {
+          "green": "Yeşil",
+          "orange": "Turuncu",
+          "red": "Kırmızı",
+          "yellow": "Sarı"
+        }
+      },
+      "wind_gust": {
+        "name": "Rüzgar esintisi"
+      }
+    }
+  }
+}

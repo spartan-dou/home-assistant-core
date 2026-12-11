@@ -1,0 +1,40 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Местоположението вече е конфигурирано"
+    },
+    "error": {
+      "cannot_connect": "Неуспешно свързване"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Град"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Град"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "uv_index": {
+        "name": "UV индекс"
+      },
+      "weather_alert": {
+        "state": {
+          "green": "Зелен",
+          "orange": "Оранжев",
+          "red": "Червен",
+          "yellow": "Жълт"
+        }
+      },
+      "wind_gust": {
+        "name": "Пориви на вятъра"
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "A localización xa está configurada"
+    },
+    "error": {
+      "cannot_connect": "Produciuse un erro ao conectar",
+      "empty": "Sen resultados na busca da cidade: comproba o campo da cidade"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Cidade"
+        },
+        "data_description": {
+          "city": "A cidade da que queres as previsións meteorolóxicas."
+        },
+        "description": "Hai varias cidades que coinciden coa túa busca."
+      },
+      "user": {
+        "data": {
+          "city": "Cidade"
+        },
+        "data_description": {
+          "city": "Código postal ou nome da cidade. Os códigos postais só se admiten en Francia."
+        },
+        "description": "Busca a cidade da que queres as previsións meteorolóxicas."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Nubosidade"
+      },
+      "current_weather": {
+        "name": "Tempo actual"
+      },
+      "frost_probability": {
+        "name": "Probabilidade de xeada"
+      },
+      "next_rain": {
+        "name": "Próxima chuvia"
+      },
+      "rain_probability": {
+        "name": "Probabilidade de chuvia"
+      },
+      "snow_probability": {
+        "name": "Probabilidade de neve"
+      },
+      "today_precipitation": {
+        "name": "Precipitación de hoxe"
+      },
+      "today_weather": {
+        "name": "Tempo de hoxe"
+      },
+      "uv_index": {
+        "name": "Índice UV"
+      },
+      "weather_alert": {
+        "name": "Aviso meteorolóxico",
+        "state": {
+          "green": "Verde",
+          "orange": "Laranxa",
+          "red": "Vermello",
+          "yellow": "Amarelo"
+        }
+      },
+      "wind_gust": {
+        "name": "Refacho de vento"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Produciuse un erro ao obter os datos de Météo-France."
+    }
+  }
+}

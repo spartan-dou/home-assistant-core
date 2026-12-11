@@ -1,0 +1,79 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Standort ist bereits konfiguriert"
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen",
+      "empty": "Kein Ergebnis bei der Stadtsuche: Bitte überprüfe das Stadt-Feld"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Stadt"
+        },
+        "data_description": {
+          "city": "Die Stadt, für die du Wettervorhersagen erhalten möchtest."
+        },
+        "description": "Mehrere Städte entsprechen deiner Suche."
+      },
+      "user": {
+        "data": {
+          "city": "Stadt"
+        },
+        "data_description": {
+          "city": "Postleitzahl oder Ortsname. Postleitzahlen werden nur in Frankreich unterstützt."
+        },
+        "description": "Suche nach der Stadt, für die du Wettervorhersagen erhalten möchtest."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Bewölkung"
+      },
+      "current_weather": {
+        "name": "Aktuelles Wetter"
+      },
+      "frost_probability": {
+        "name": "Frostwahrscheinlichkeit"
+      },
+      "next_rain": {
+        "name": "Nächster Regen"
+      },
+      "rain_probability": {
+        "name": "Regenwahrscheinlichkeit"
+      },
+      "snow_probability": {
+        "name": "Schneewahrscheinlichkeit"
+      },
+      "today_precipitation": {
+        "name": "Heutiger Niederschlag"
+      },
+      "today_weather": {
+        "name": "Heutiges Wetter"
+      },
+      "uv_index": {
+        "name": "UV-Index"
+      },
+      "weather_alert": {
+        "name": "Wetterwarnung",
+        "state": {
+          "green": "Grün",
+          "orange": "Orange",
+          "red": "Rot",
+          "yellow": "Gelb"
+        }
+      },
+      "wind_gust": {
+        "name": "Windböen"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Beim Abrufen der Daten von Météo-France ist ein Fehler aufgetreten."
+    }
+  }
+}
