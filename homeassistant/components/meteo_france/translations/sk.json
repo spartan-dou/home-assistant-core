@@ -1,0 +1,79 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Umiestnenie už je nakonfigurované"
+    },
+    "error": {
+      "cannot_connect": "Nepodarilo sa pripojiť",
+      "empty": "Žiadny výsledok pri hľadaní mesta: skontrolujte pole mesta"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Mesto"
+        },
+        "data_description": {
+          "city": "Mesto, pre ktoré chcete predpovede počasia."
+        },
+        "description": "Vášmu vyhľadávaniu zodpovedá niekoľko miest."
+      },
+      "user": {
+        "data": {
+          "city": "Mesto"
+        },
+        "data_description": {
+          "city": "PSČ alebo názov mesta. PSČ sú podporované iba vo Francúzsku."
+        },
+        "description": "Vyhľadajte mesto, pre ktoré chcete predpoveď počasia."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Oblačnosť"
+      },
+      "current_weather": {
+        "name": "Aktuálne počasie"
+      },
+      "frost_probability": {
+        "name": "Pravdepodobnosť mrazu"
+      },
+      "next_rain": {
+        "name": "Ďalší dážď"
+      },
+      "rain_probability": {
+        "name": "Pravdepodobnosť dažďa"
+      },
+      "snow_probability": {
+        "name": "Pravdepodobnosť sneženia"
+      },
+      "today_precipitation": {
+        "name": "Dnešné zrážky"
+      },
+      "today_weather": {
+        "name": "Dnešné počasie"
+      },
+      "uv_index": {
+        "name": "UV index"
+      },
+      "weather_alert": {
+        "name": "Počasie – výstraha",
+        "state": {
+          "green": "Zelená",
+          "orange": "Oranžová",
+          "red": "Červená",
+          "yellow": "Žltá"
+        }
+      },
+      "wind_gust": {
+        "name": "Náraz vetra"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Pri načítavaní údajov z Météo-France došlo k chybe."
+    }
+  }
+}

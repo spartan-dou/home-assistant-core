@@ -1,0 +1,79 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Místo je již nastaveno"
+    },
+    "error": {
+      "cannot_connect": "Nepodařilo se připojit",
+      "empty": "Žádný výsledek při hledání města: zkontrolujte pole Město"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Město"
+        },
+        "data_description": {
+          "city": "Město, pro které chcete znát předpověď počasí."
+        },
+        "description": "Vašemu vyhledávání odpovídá několik měst."
+      },
+      "user": {
+        "data": {
+          "city": "Město"
+        },
+        "data_description": {
+          "city": "Poštovní směrovací číslo nebo název města. Poštovní směrovací čísla jsou podporována jen ve Francii."
+        },
+        "description": "Vyhledejte město, pro které chcete předpověď počasí."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Oblačnost"
+      },
+      "current_weather": {
+        "name": "Aktuální počasí"
+      },
+      "frost_probability": {
+        "name": "Pravděpodobnost námrazy"
+      },
+      "next_rain": {
+        "name": "Další déšť"
+      },
+      "rain_probability": {
+        "name": "Pravděpodobnost deště"
+      },
+      "snow_probability": {
+        "name": "Pravděpodobnost sněhu"
+      },
+      "today_precipitation": {
+        "name": "Dnešní srážky"
+      },
+      "today_weather": {
+        "name": "Dnešní počasí"
+      },
+      "uv_index": {
+        "name": "UV index"
+      },
+      "weather_alert": {
+        "name": "Výstraha před počasím",
+        "state": {
+          "green": "Zelená",
+          "orange": "Oranžová",
+          "red": "Červená",
+          "yellow": "Žlutá"
+        }
+      },
+      "wind_gust": {
+        "name": "Poryv větru"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Při načítání dat z Météo-France došlo k chybě."
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Tá an suíomh cumraithe cheana féin"
+    },
+    "error": {
+      "cannot_connect": "Theip ar an nascadh",
+      "empty": "Gan aon toradh i gcuardach cathrach: seiceáil an réimse cathrach le do thoil"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Cathair"
+        },
+        "data_description": {
+          "city": "An chathair ar mian leat réamhaisnéisí aimsire di."
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Cathair"
+        },
+        "data_description": {
+          "city": "Cód poist nó ainm cathrach. Ní thacaítear le cóid phoist ach sa Fhrainc amháin."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Clúdach scamaill"
+      },
+      "current_weather": {
+        "name": "An aimsir faoi láthair"
+      },
+      "frost_probability": {
+        "name": "Dóchúlacht sioc"
+      },
+      "next_rain": {
+        "name": "An chéad bháisteach eile"
+      },
+      "rain_probability": {
+        "name": "Dóchúlacht báistí"
+      },
+      "snow_probability": {
+        "name": "Dóchúlacht sneachta"
+      },
+      "today_precipitation": {
+        "name": "Deascadh an lae inniu"
+      },
+      "today_weather": {
+        "name": "Aimsir an lae inniu"
+      },
+      "uv_index": {
+        "name": "Innéacs UV"
+      },
+      "weather_alert": {
+        "name": "Foláireamh aimsire",
+        "state": {
+          "green": "Glas",
+          "orange": "Oráiste",
+          "red": "Dearg",
+          "yellow": "Buí"
+        }
+      },
+      "wind_gust": {
+        "name": "Séideán gaoithe"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Tharla earráid agus sonraí á bhfáil ó Météo-France."
+    }
+  }
+}

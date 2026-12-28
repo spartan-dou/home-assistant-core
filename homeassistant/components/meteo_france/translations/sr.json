@@ -1,0 +1,19 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Локација је већ конфигурисана"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Град"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Град"
+        }
+      }
+    }
+  }
+}
