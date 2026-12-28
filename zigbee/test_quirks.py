@@ -6,7 +6,8 @@
 
 import asyncio
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
+from zhaquirks.builder.device import QuirkV2Device
 
 import zhaquirks
 import zigpy.device
@@ -75,6 +76,22 @@ async def verifier_capteurs() -> None:
         "_TZ3218_awarhusb", "TS0225", [0, 3, 4, 5, 57346, 16384, 61184, 1280]
     )
     assert 0x0500 in radar.in_clusters
+    lumiere = radar.in_clusters[0x0400]
+    lumiere._attr_cache.mark_unsupported(lumiere.AttributeDefs.measured_value)
+    classe = radar.device._quirk_registry_entry.zha_device_factory.base
+    appareil = object.__new__(classe)
+    appareil._zigpy_device = radar.device
+    radar.in_clusters[0].read_attributes = AsyncMock()
+    radar.in_clusters[0xEF00].command = AsyncMock()
+    with patch.object(QuirkV2Device, "async_initialize", new_callable=AsyncMock):
+        await appareil.async_initialize(from_cache=True)
+        assert not lumiere.is_attribute_unsupported(0)
+        radar.in_clusters[0].read_attributes.assert_not_awaited()
+        await appareil.async_initialize()
+    radar.in_clusters[0].read_attributes.assert_awaited_once_with(
+        [4, 0, 1, 5, 7, 65534], split_requests=False
+    )
+    radar.in_clusters[0xEF00].command.assert_awaited_once_with(3)
     for identifiant, trame, attribut, valeur in (
         (0x0400, "18010a000021214e", "measured_value", 20001),
         (0xE002, "18020a04e02003", "mouvement", 3),
