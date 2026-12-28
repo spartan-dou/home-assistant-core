@@ -1,11 +1,46 @@
 """Linptech ES1ZZ(TY), présence IAS et réglages radar."""
 
+import logging
+
 import zigpy.types as t
+from zigpy.exceptions import ZigbeeException
+from zhaquirks import LocalDataCluster
+from zhaquirks.builder.device import QuirkV2Device
 from zigpy.zcl.clusters.measurement import IlluminanceMeasurement
 from zigpy.zcl.foundation import BaseAttributeDefs, ZCLAttributeDef
 from zhaquirks.builder import SensorDeviceClass, SensorStateClass
 from zhaquirks.clusters import CustomCluster
 from zhaquirks.tuya.builder import TuyaQuirkBuilder
+
+
+class EclairementLinptech(LocalDataCluster, IlluminanceMeasurement):
+    """Le firmware refuse les lectures de 0x0400 mais envoie des rapports."""
+
+    _VALID_ATTRIBUTES = {IlluminanceMeasurement.AttributeDefs.measured_value.id}
+
+
+class Linptech(QuirkV2Device):
+    """Initialise aussi les radars déjà associés avant la mise à jour."""
+
+    async def async_initialize(self, from_cache: bool = False) -> None:
+        clusters = self.device.endpoints[1].in_clusters
+        lumiere = clusters[0x0400]
+        # Le statut UNSUPPORTED_ATTRIBUTE persiste après un redémarrage de ZHA.
+        lumiere._attr_cache.remove_unsupported(lumiere.AttributeDefs.measured_value)
+        await super().async_initialize(from_cache=from_cache)
+        if from_cache:
+            return
+
+        for requete in (
+            self.device.spell_attribute_reads,
+            self.device.spell_data_query,
+        ):
+            try:
+                await requete()
+            except (ZigbeeException, TimeoutError) as exc:
+                logging.getLogger(__name__).warning(
+                    "Initialisation Linptech %s : %s", requete.__name__, exc
+                )
 
 
 class RadarLinptech(CustomCluster):
@@ -24,7 +59,9 @@ class RadarLinptech(CustomCluster):
 radar = (
     TuyaQuirkBuilder("_TZ3218_awarhusb", "TS0225")
     # Le radar envoie des rapports sur 0x0400 sans annoncer ce cluster.
-    .adds(IlluminanceMeasurement)
+    .adds(EclairementLinptech)
+    .tuya_enchantment()
+    .zha_device_class(Linptech)
     .replaces(RadarLinptech)
     .tuya_number(
         101,
