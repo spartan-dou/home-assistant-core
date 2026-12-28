@@ -94,11 +94,16 @@ async def verifier_capteurs() -> None:
     radar.in_clusters[0xEF00].command.assert_awaited_once_with(3)
     for identifiant, trame, attribut, valeur in (
         (0x0400, "18010a000021214e", "measured_value", 20001),
+        (0x0400, "08250a00002164740000", "measured_value", 0x7464),
+        (0x0400, "082d0a000021fa780000", "measured_value", 0x78FA),
+        (0x0400, "08290a000021677e0000", "measured_value", 0x7E67),
+        (0x0400, "082a0a00002100000000", "measured_value", 0),
         (0xE002, "18020a04e02003", "mouvement", 3),
         (0xE002, "18030a05e02005", "immobile", 5),
     ):
         cluster = radar.in_clusters[identifiant]
-        cluster.handle_message(*cluster.deserialize(bytes.fromhex(trame)))
+        with patch.object(cluster, "send_default_rsp"):
+            cluster.handle_message(*cluster.deserialize(bytes.fromhex(trame)))
         assert cluster.get(attribut) == valeur
 
     compteur = simuler("_TZE284_81yrt3lo", "TS0601", [4, 5, 61184, 0, 60672])
