@@ -7,6 +7,7 @@ from zigpy.exceptions import ZigbeeException
 from zhaquirks import LocalDataCluster
 from zhaquirks.builder.device import QuirkV2Device
 from zigpy.zcl.clusters.measurement import IlluminanceMeasurement
+from zigpy.zcl import foundation
 from zigpy.zcl.foundation import BaseAttributeDefs, ZCLAttributeDef
 from zhaquirks.builder import SensorDeviceClass, SensorStateClass
 from zhaquirks.clusters import CustomCluster
@@ -17,6 +18,20 @@ class EclairementLinptech(LocalDataCluster, IlluminanceMeasurement):
     """Le firmware refuse les lectures de 0x0400 mais envoie des rapports."""
 
     _VALID_ATTRIBUTES = {IlluminanceMeasurement.AttributeDefs.measured_value.id}
+
+    def deserialize(
+        self, data: bytes
+    ) -> tuple[foundation.ZCLHeader, foundation.CommandSchema | bytes]:
+        # Le firmware 1.0.5 complète la valeur uint16 par deux octets nuls.
+        # Zigpy les interprète comme un second attribut sans type.
+        if (
+            len(data) == 10
+            and data[0] in (0x08, 0x18)
+            and data[2:6] == b"\x0a\x00\x00\x21"
+            and data[8:] == b"\x00\x00"
+        ):
+            data = data[:8]
+        return super().deserialize(data)
 
 
 class Linptech(QuirkV2Device):
