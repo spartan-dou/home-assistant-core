@@ -1,0 +1,79 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "ロケーションはすでに設定されています"
+    },
+    "error": {
+      "cannot_connect": "接続に失敗しました",
+      "empty": "都市検索の結果はありません: 都市のフィールドを確認してください"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "都市"
+        },
+        "data_description": {
+          "city": "天気予報を知りたい都市。"
+        },
+        "description": "検索条件に一致する都市が複数あります。"
+      },
+      "user": {
+        "data": {
+          "city": "都市"
+        },
+        "data_description": {
+          "city": "郵便番号または都市名。郵便番号はフランスでのみ対応しています。"
+        },
+        "description": "天気予報を確認したい都市を検索してください。"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "雲量"
+      },
+      "current_weather": {
+        "name": "現在の天気"
+      },
+      "frost_probability": {
+        "name": "霜の発生確率"
+      },
+      "next_rain": {
+        "name": "次の雨"
+      },
+      "rain_probability": {
+        "name": "降雨確率"
+      },
+      "snow_probability": {
+        "name": "降雪確率"
+      },
+      "today_precipitation": {
+        "name": "今日の降水量"
+      },
+      "today_weather": {
+        "name": "今日の天気"
+      },
+      "uv_index": {
+        "name": "UV指数"
+      },
+      "weather_alert": {
+        "name": "気象警報",
+        "state": {
+          "green": "緑",
+          "orange": "オレンジ",
+          "red": "赤",
+          "yellow": "黄"
+        }
+      },
+      "wind_gust": {
+        "name": "突風"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Météo-Franceからのデータ取得中にエラーが発生しました。"
+    }
+  }
+}

@@ -1,0 +1,413 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "El compte ja està configurat"
+    },
+    "error": {
+      "cannot_connect": "Ha fallat la connexió",
+      "invalid_auth": "Autenticació invàlida",
+      "invalid_url": "URL invàlid",
+      "invalid_url_schema_override_mqtt_url": "Esquema d'URL MQTT invàlid.\nL'URL ha de començar per `mqtt://` o `mqtts://`.",
+      "invalid_url_schema_override_rest_url": "Esquema d'URL REST invàlid.\nL'URL ha de començar per `http://` o `https://`.",
+      "invalid_verification_code": "El codi de verificació no és vàlid o ha caducat.",
+      "unknown": "Error inesperat"
+    },
+    "step": {
+      "auth": {
+        "data": {
+          "country": "País",
+          "override_mqtt_url": "URL MQTT",
+          "override_rest_url": "URL REST",
+          "password": "Contrasenya",
+          "username": "Nom d'usuari",
+          "verify_mqtt_certificate": "Verifica el certificat SSL MQTT"
+        },
+        "data_description": {
+          "override_mqtt_url": "Introdueix l'URL MQTT de la teva instància autoallotjada, inclòs l'esquema (mqtt/mqtts).",
+          "override_rest_url": "Introdueix l'URL REST de la teva instància autoallotjada, inclòs l'esquema (http/https)."
+        }
+      },
+      "device_verification": {
+        "data": {
+          "verification_code": "Codi de verificació"
+        },
+        "description": "Introdueix el codi de verificació que Ecovacs ha enviat a {username} per confirmar Home Assistant com a dispositiu de confiança."
+      },
+      "reauth_confirm": {
+        "data": {
+          "password": "Contrasenya"
+        },
+        "description": "Introdueix la contrasenya d'Ecovacs de {username} per tornar a connectar la integració."
+      },
+      "user": {
+        "data": {
+          "mode": "Mode"
+        },
+        "data_description": {
+          "mode": "Selecciona el mode que vols utilitzar per connectar-te a Ecovacs. Si no n'estàs segur, selecciona **Núvol**.\n\nSelecciona **Autoallotjat** només si tens una instància autoallotjada que funcioni."
+        }
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "relocate": {
+        "name": "Reubica"
+      },
+      "reset_lifespan_air_freshener": {
+        "name": "Restableix la vida útil de l'ambientador"
+      },
+      "reset_lifespan_blade": {
+        "name": "Restableix la vida útil de la fulla"
+      },
+      "reset_lifespan_brush": {
+        "name": "Restableix la vida útil del raspall principal"
+      },
+      "reset_lifespan_cleaning_solution": {
+        "name": "Restableix la vida útil de la solució de neteja"
+      },
+      "reset_lifespan_dust_bag": {
+        "name": "Restableix la vida útil de la bossa de pols"
+      },
+      "reset_lifespan_dust_bucket": {
+        "name": "Restableix la vida útil de la cubeta de pols"
+      },
+      "reset_lifespan_dust_case_heap": {
+        "name": "Restableix la vida útil del filtre del dipòsit de pols"
+      },
+      "reset_lifespan_dust_container_filter": {
+        "name": "Restableix la vida útil del filtre del contenidor de pols"
+      },
+      "reset_lifespan_filter": {
+        "name": "Restableix la vida útil del filtre"
+      },
+      "reset_lifespan_hand_filter": {
+        "name": "Restableix la vida útil del filtre de l'aspirador de mà"
+      },
+      "reset_lifespan_heavy_duty_cleaning_solution": {
+        "name": "Restableix la vida útil de la solució de neteja intensiva"
+      },
+      "reset_lifespan_lens_brush": {
+        "name": "Restableix la vida útil del raspall de la lent"
+      },
+      "reset_lifespan_mop_washing_tray": {
+        "name": "Restableix la vida útil de la safata de rentat de la baieta"
+      },
+      "reset_lifespan_round_mop": {
+        "name": "Restableix la vida útil de la baieta rodona"
+      },
+      "reset_lifespan_sewage_box": {
+        "name": "Restableix la vida útil del dipòsit d'aigües brutes"
+      },
+      "reset_lifespan_side_brush": {
+        "name": "Restableix la vida útil del raspall lateral"
+      },
+      "reset_lifespan_station_filter": {
+        "name": "Restableix la vida útil del filtre de l'estació"
+      },
+      "reset_lifespan_strainer": {
+        "name": "Restableix la vida útil del colador"
+      },
+      "reset_lifespan_trimmer_brush": {
+        "name": "Restableix la vida útil del raspall del retallador de vores"
+      },
+      "reset_lifespan_unit_care": {
+        "name": "Restableix la vida útil del manteniment de la unitat"
+      },
+      "reset_lifespan_uv_sanitizer": {
+        "name": "Restableix la vida útil de l'esterilitzador UV"
+      },
+      "reset_lifespan_water_sink": {
+        "name": "Restableix la vida útil de la cubeta d'aigua"
+      },
+      "reset_lifespan_weed_rope": {
+        "name": "Restableix la vida útil del fil del retallador de vores"
+      },
+      "station_action_clean_base": {
+        "name": "Neteja la base"
+      },
+      "station_action_dry_mop": {
+        "name": "Asseca la baieta"
+      },
+      "station_action_empty_dustbin": {
+        "name": "Buida la paperera"
+      },
+      "station_action_wash_mop": {
+        "name": "Renta la baieta"
+      }
+    },
+    "event": {
+      "last_job": {
+        "name": "Última tasca",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "finished": "Acabat",
+              "finished_with_warnings": "Acabat amb alertes",
+              "manually_stopped": "Aturat manualment"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "clean_count": {
+        "name": "Nombre de neteges"
+      },
+      "cut_direction": {
+        "name": "Direcció de tall"
+      },
+      "mop_wash_interval": {
+        "name": "Interval de rentat de la baieta"
+      },
+      "volume": {
+        "name": "Volum"
+      }
+    },
+    "select": {
+      "active_map": {
+        "name": "Mapa actiu"
+      },
+      "auto_empty": {
+        "name": "Freqüència de buidatge automàtic",
+        "state": {
+          "min_10": "10 minuts",
+          "min_15": "15 minuts",
+          "min_25": "25 minuts"
+        }
+      },
+      "efficiency_mode": {
+        "name": "Mode d'eficiència",
+        "state": {
+          "energy_efficient_mode": "Eficiència energètica",
+          "standard_mode": "Estàndard"
+        }
+      },
+      "water_amount": {
+        "state": {
+          "high": "Alt",
+          "low": "Baix",
+          "medium": "Mitjà",
+          "ultrahigh": "Molt alt/a"
+        }
+      },
+      "work_mode": {
+        "name": "Mode de funcionament",
+        "state": {
+          "mop_after_vacuum": "Aspirar i després fregar",
+          "vacuum_and_mop": "Aspirar i fregar"
+        }
+      }
+    },
+    "sensor": {
+      "lifespan_air_freshener": {
+        "name": "Vida útil de l'ambientador"
+      },
+      "lifespan_blade": {
+        "name": "Vida útil de la fulla"
+      },
+      "lifespan_brush": {
+        "name": "Vida útil del raspall principal"
+      },
+      "lifespan_cleaning_solution": {
+        "name": "Vida útil de la solució de neteja"
+      },
+      "lifespan_dust_bag": {
+        "name": "Vida útil de la bossa de pols"
+      },
+      "lifespan_dust_bucket": {
+        "name": "Vida útil de la cubeta de pols"
+      },
+      "lifespan_dust_case_heap": {
+        "name": "Vida útil del filtre del dipòsit de pols"
+      },
+      "lifespan_dust_container_filter": {
+        "name": "Vida útil del filtre del contenidor de pols"
+      },
+      "lifespan_filter": {
+        "name": "Vida útil del filtre"
+      },
+      "lifespan_hand_filter": {
+        "name": "Vida útil del filtre de l'aspirador de mà"
+      },
+      "lifespan_heavy_duty_cleaning_solution": {
+        "name": "Vida útil de la solució de neteja intensiva"
+      },
+      "lifespan_lens_brush": {
+        "name": "Vida útil del raspall de la lent"
+      },
+      "lifespan_main_brush": {
+        "name": "Vida útil del raspall principal"
+      },
+      "lifespan_mop_washing_tray": {
+        "name": "Vida útil de la safata de rentat de la baieta"
+      },
+      "lifespan_round_mop": {
+        "name": "Vida útil de la baieta rodona"
+      },
+      "lifespan_sewage_box": {
+        "name": "Vida útil del dipòsit d'aigües brutes"
+      },
+      "lifespan_side_brush": {
+        "name": "Vida útil del raspall lateral"
+      },
+      "lifespan_station_filter": {
+        "name": "Vida útil del filtre de l'estació"
+      },
+      "lifespan_strainer": {
+        "name": "Vida útil del colador"
+      },
+      "lifespan_trimmer_brush": {
+        "name": "Vida útil del raspall del retallador de vores"
+      },
+      "lifespan_unit_care": {
+        "name": "Vida útil del manteniment de la unitat"
+      },
+      "lifespan_uv_sanitizer": {
+        "name": "Vida útil de l'esterilitzador UV"
+      },
+      "lifespan_water_sink": {
+        "name": "Vida útil de la cubeta d'aigua"
+      },
+      "lifespan_weed_rope": {
+        "name": "Vida útil del fil del retallador de vores"
+      },
+      "network_ip": {
+        "name": "Adreça IP"
+      },
+      "network_rssi": {
+        "name": "RSSI Wi-Fi"
+      },
+      "network_ssid": {
+        "name": "SSID Wi-Fi"
+      },
+      "station_state": {
+        "name": "Estat de l'estació",
+        "state": {
+          "drying_mop": "Assecant la baieta",
+          "emptying_dustbin": "Buidant paperera",
+          "idle": "Inactiu",
+          "washing_mop": "Rentant la baieta"
+        }
+      },
+      "stats_area": {
+        "name": "Àrea netejada"
+      },
+      "stats_area_mower": {
+        "name": "Àrea segada"
+      },
+      "stats_time": {
+        "name": "Durada de la neteja"
+      },
+      "stats_time_mower": {
+        "name": "Durada de la sega"
+      },
+      "total_stats_area": {
+        "name": "Àrea total netejada"
+      },
+      "total_stats_area_mower": {
+        "name": "Àrea total segada"
+      },
+      "total_stats_cleanings": {
+        "name": "Nombre total de neteges"
+      },
+      "total_stats_cleanings_mower": {
+        "name": "Nombre total de segues"
+      },
+      "total_stats_time": {
+        "name": "Durada total de la neteja"
+      },
+      "total_stats_time_mower": {
+        "name": "Durada total de la sega"
+      }
+    },
+    "switch": {
+      "advanced_mode": {
+        "name": "Mode avançat"
+      },
+      "auto_empty": {
+        "name": "Buidatge automàtic"
+      },
+      "border_spin": {
+        "name": "Gir a les vores"
+      },
+      "border_switch": {
+        "name": "Tall de vores"
+      },
+      "carpet_auto_fan_boost": {
+        "name": "Augment automàtic de la succió a les catifes"
+      },
+      "clean_preference": {
+        "name": "Preferència de neteja"
+      },
+      "continuous_cleaning": {
+        "name": "Neteja contínua"
+      },
+      "cross_map_border_warning": {
+        "name": "Avís en creuar el límit del mapa"
+      },
+      "move_up_warning": {
+        "name": "Avís d'aixecament"
+      },
+      "safe_protect": {
+        "name": "Protecció de seguretat"
+      },
+      "true_detect": {
+        "name": "True detect"
+      }
+    },
+    "vacuum": {
+      "vacuum": {
+        "state_attributes": {
+          "fan_speed": {
+            "state": {
+              "max": "Màx.",
+              "max_plus": "Màx. +",
+              "normal": "Normal"
+            }
+          },
+          "rooms": {
+            "name": "Habitacions"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "device_verification_required": {
+      "message": "Cal verificar el dispositiu"
+    },
+    "invalid_auth": {
+      "message": "Credencials invàlides"
+    },
+    "setup_error": {
+      "message": "Error durant la configuració"
+    },
+    "vacuum_raw_get_positions_not_supported": {
+      "message": "No s'admet l'obtenció de les posicions dels carregadors i del mateix dispositiu"
+    },
+    "vacuum_send_command_not_supported": {
+      "message": "{name} no admet l'ordre {command}"
+    },
+    "vacuum_send_command_params_dict": {
+      "message": "Els paràmetres han de ser un diccionari, no una llista"
+    },
+    "vacuum_send_command_params_required": {
+      "message": "Cal indicar paràmetres per a l'ordre: {command}"
+    }
+  },
+  "selector": {
+    "installation_mode": {
+      "options": {
+        "cloud": "Núvol",
+        "self_hosted": "Autoallotjat"
+      }
+    }
+  },
+  "services": {
+    "raw_get_positions": {
+      "description": "Obté una resposta en brut amb les posicions dels carregadors i del mateix dispositiu.",
+      "name": "Obtén les posicions en brut"
+    }
+  }
+}

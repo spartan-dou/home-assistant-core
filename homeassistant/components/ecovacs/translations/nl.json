@@ -1,0 +1,443 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Account is al geconfigureerd"
+    },
+    "error": {
+      "cannot_connect": "Kan geen verbinding maken",
+      "invalid_auth": "Ongeldige authenticatie",
+      "invalid_url": "Ongeldige URL",
+      "invalid_url_schema_override_mqtt_url": "Ongeldig MQTT-URL-schema.\nDe URL moet beginnen met `mqtt://` of `mqtts://`.",
+      "invalid_url_schema_override_rest_url": "Ongeldig REST-URL-schema.\nDe URL moet beginnen met `http://` of `https://`.",
+      "invalid_verification_code": "De verificatiecode is ongeldig of verlopen.",
+      "unknown": "Onverwachte fout"
+    },
+    "step": {
+      "auth": {
+        "data": {
+          "country": "Land",
+          "override_mqtt_url": "MQTT URL",
+          "override_rest_url": "REST URL",
+          "password": "Wachtwoord",
+          "username": "Gebruikersnaam",
+          "verify_mqtt_certificate": "Verifieer MQTT SSL-certificaat"
+        },
+        "data_description": {
+          "override_mqtt_url": "Voer de MQTT-URL van je zelfgehoste instantie in, inclusief het schema (mqtt/mqtts).",
+          "override_rest_url": "Voer de REST-URL van je zelfgehoste instantie in, inclusief het schema (http/https)."
+        }
+      },
+      "device_verification": {
+        "data": {
+          "verification_code": "Verificatiecode"
+        },
+        "description": "Voer de verificatiecode in die Ecovacs naar {username} heeft gestuurd om Home Assistant als vertrouwd apparaat te bevestigen."
+      },
+      "reauth_confirm": {
+        "data": {
+          "password": "Wachtwoord"
+        },
+        "description": "Voer het Ecovacs-wachtwoord voor {username} in om de integratie opnieuw te verbinden."
+      },
+      "user": {
+        "data": {
+          "mode": "Modus"
+        },
+        "data_description": {
+          "mode": "Selecteer de modus waarmee je verbinding wilt maken met Ecovacs. Weet je het niet zeker, selecteer dan **Cloud**.\n\nSelecteer **Zelfgehost** alleen als je een werkende zelfgehoste instantie hebt."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "water_mop_attached": {
+        "name": "Dweil bevestigd"
+      }
+    },
+    "button": {
+      "relocate": {
+        "name": "Herlokaliseren"
+      },
+      "reset_lifespan_air_freshener": {
+        "name": "Levensduur luchtverfrisser resetten"
+      },
+      "reset_lifespan_blade": {
+        "name": "Levensduur maaimes resetten"
+      },
+      "reset_lifespan_brush": {
+        "name": "Levensduur hoofdborstel resetten"
+      },
+      "reset_lifespan_cleaning_solution": {
+        "name": "Levensduur reinigingsmiddel resetten"
+      },
+      "reset_lifespan_dust_bag": {
+        "name": "Levensduur stofzak resetten"
+      },
+      "reset_lifespan_dust_bucket": {
+        "name": "Levensduur stofbak resetten"
+      },
+      "reset_lifespan_dust_case_heap": {
+        "name": "Levensduur stofbakfilter resetten"
+      },
+      "reset_lifespan_dust_container_filter": {
+        "name": "Levensduur stofcontainerfilter resetten"
+      },
+      "reset_lifespan_filter": {
+        "name": "Levensduur filter resetten"
+      },
+      "reset_lifespan_hand_filter": {
+        "name": "Levensduur handfilter resetten"
+      },
+      "reset_lifespan_heavy_duty_cleaning_solution": {
+        "name": "Levensduur krachtig reinigingsmiddel resetten"
+      },
+      "reset_lifespan_lens_brush": {
+        "name": "Levensduur lensborstel resetten"
+      },
+      "reset_lifespan_mop_washing_tray": {
+        "name": "Levensduur dweilwasbak resetten"
+      },
+      "reset_lifespan_round_mop": {
+        "name": "Levensduur ronde dweil resetten"
+      },
+      "reset_lifespan_sewage_box": {
+        "name": "Levensduur vuilwaterbak resetten"
+      },
+      "reset_lifespan_side_brush": {
+        "name": "Levensduur zijborstel resetten"
+      },
+      "reset_lifespan_station_filter": {
+        "name": "Levensduur stationfilter resetten"
+      },
+      "reset_lifespan_strainer": {
+        "name": "Levensduur zeef resetten"
+      },
+      "reset_lifespan_trimmer_brush": {
+        "name": "Levensduur kantmaaierborstel resetten"
+      },
+      "reset_lifespan_unit_care": {
+        "name": "Levensduur apparaatonderhoud resetten"
+      },
+      "reset_lifespan_uv_sanitizer": {
+        "name": "Levensduur UV-sterilisator resetten"
+      },
+      "reset_lifespan_water_sink": {
+        "name": "Levensduur waterbak resetten"
+      },
+      "reset_lifespan_weed_rope": {
+        "name": "Levensduur kantmaaierdraad resetten"
+      },
+      "station_action_clean_base": {
+        "name": "Station reinigen"
+      },
+      "station_action_dry_mop": {
+        "name": "Dweil drogen"
+      },
+      "station_action_empty_dustbin": {
+        "name": "Stofbak legen"
+      },
+      "station_action_wash_mop": {
+        "name": "Dweil wassen"
+      }
+    },
+    "event": {
+      "last_job": {
+        "name": "Laatste taak",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "finished": "Afgerond",
+              "finished_with_warnings": "Afgerond met waarschuwingen",
+              "manually_stopped": "Handmatig gestopt"
+            }
+          }
+        }
+      }
+    },
+    "image": {
+      "map": {
+        "name": "Kaart"
+      }
+    },
+    "number": {
+      "clean_count": {
+        "name": "Aantal schoonmaakbeurten"
+      },
+      "cut_direction": {
+        "name": "Maairichting"
+      },
+      "mop_wash_interval": {
+        "name": "Wasinterval dweil"
+      },
+      "volume": {
+        "name": "Volume"
+      },
+      "water_amount": {
+        "name": "Waterdoorstroomniveau"
+      }
+    },
+    "select": {
+      "active_map": {
+        "name": "Actieve kaart"
+      },
+      "auto_empty": {
+        "name": "Frequentie automatisch legen",
+        "state": {
+          "auto": "Automatisch",
+          "min_10": "10 minuten",
+          "min_15": "15 minuten",
+          "min_25": "25 minuten",
+          "smart": "Smart"
+        }
+      },
+      "efficiency_mode": {
+        "name": "Efficiëntiemodus",
+        "state": {
+          "energy_efficient_mode": "Energiezuinig",
+          "standard_mode": "Standaard"
+        }
+      },
+      "water_amount": {
+        "name": "Waterdoorstroomniveau",
+        "state": {
+          "high": "Hoog",
+          "low": "Laag",
+          "medium": "Gemiddeld",
+          "ultrahigh": "Ultrahoog"
+        }
+      },
+      "work_mode": {
+        "name": "Werkmodus",
+        "state": {
+          "mop": "Dweilen",
+          "mop_after_vacuum": "Dweilen na stofzuigen",
+          "vacuum": "Stofzuigen",
+          "vacuum_and_mop": "Stofzuigen & dweilen"
+        }
+      }
+    },
+    "sensor": {
+      "error": {
+        "name": "Fout",
+        "state_attributes": {
+          "description": {
+            "name": "Omschrijving"
+          }
+        }
+      },
+      "lifespan_air_freshener": {
+        "name": "Levensduur luchtverfrisser"
+      },
+      "lifespan_blade": {
+        "name": "Levensduur maaimes"
+      },
+      "lifespan_brush": {
+        "name": "Levensduur hoofdborstel"
+      },
+      "lifespan_cleaning_solution": {
+        "name": "Levensduur reinigingsmiddel"
+      },
+      "lifespan_dust_bag": {
+        "name": "Levensduur stofzak"
+      },
+      "lifespan_dust_bucket": {
+        "name": "Levensduur stofbak"
+      },
+      "lifespan_dust_case_heap": {
+        "name": "Levensduur stofbakfilter"
+      },
+      "lifespan_dust_container_filter": {
+        "name": "Levensduur stofcontainerfilter"
+      },
+      "lifespan_filter": {
+        "name": "Levensduur filter"
+      },
+      "lifespan_hand_filter": {
+        "name": "Levensduur handfilter"
+      },
+      "lifespan_heavy_duty_cleaning_solution": {
+        "name": "Levensduur krachtig reinigingsmiddel"
+      },
+      "lifespan_lens_brush": {
+        "name": "Levensduur lensborstel"
+      },
+      "lifespan_main_brush": {
+        "name": "Levensduur hoofdborstel"
+      },
+      "lifespan_mop_washing_tray": {
+        "name": "Levensduur dweilwasbak"
+      },
+      "lifespan_round_mop": {
+        "name": "Levensduur ronde dweil"
+      },
+      "lifespan_sewage_box": {
+        "name": "Levensduur vuilwaterbak"
+      },
+      "lifespan_side_brush": {
+        "name": "Levensduur zijborstel"
+      },
+      "lifespan_station_filter": {
+        "name": "Levensduur stationfilter"
+      },
+      "lifespan_strainer": {
+        "name": "Levensduur zeef"
+      },
+      "lifespan_trimmer_brush": {
+        "name": "Levensduur kantmaaierborstel"
+      },
+      "lifespan_unit_care": {
+        "name": "Levensduur apparaatonderhoud"
+      },
+      "lifespan_uv_sanitizer": {
+        "name": "Levensduur UV-sterilisator"
+      },
+      "lifespan_water_sink": {
+        "name": "Levensduur waterbak"
+      },
+      "lifespan_weed_rope": {
+        "name": "Levensduur kantmaaierdraad"
+      },
+      "network_ip": {
+        "name": "IP-adres"
+      },
+      "network_rssi": {
+        "name": "Wi-Fi-RSSI"
+      },
+      "network_ssid": {
+        "name": "Wi-Fi-SSID"
+      },
+      "station_state": {
+        "name": "Stationstatus",
+        "state": {
+          "drying_mop": "Dweil drogen",
+          "emptying_dustbin": "Stofbak legen",
+          "idle": "Inactief",
+          "washing_mop": "Dweil wassen"
+        }
+      },
+      "stats_area": {
+        "name": "Gereinigd oppervlak"
+      },
+      "stats_area_mower": {
+        "name": "Gemaaid oppervlak"
+      },
+      "stats_time": {
+        "name": "Schoonmaakduur"
+      },
+      "stats_time_mower": {
+        "name": "Maaiduur"
+      },
+      "total_stats_area": {
+        "name": "Totaal gereinigd oppervlak"
+      },
+      "total_stats_area_mower": {
+        "name": "Totaal gemaaid oppervlak"
+      },
+      "total_stats_cleanings": {
+        "name": "Totaal aantal schoonmaakbeurten"
+      },
+      "total_stats_cleanings_mower": {
+        "name": "Totaal aantal maaibeurten"
+      },
+      "total_stats_time": {
+        "name": "Totale schoonmaakduur"
+      },
+      "total_stats_time_mower": {
+        "name": "Totale maaiduur"
+      }
+    },
+    "switch": {
+      "advanced_mode": {
+        "name": "Geavanceerde modus"
+      },
+      "auto_empty": {
+        "name": "Automatisch legen"
+      },
+      "border_spin": {
+        "name": "Randrotatie"
+      },
+      "border_switch": {
+        "name": "Grensschakelaar"
+      },
+      "carpet_auto_fan_boost": {
+        "name": "Automatisch extra zuigkracht op tapijt"
+      },
+      "child_lock": {
+        "name": "Kinderslot"
+      },
+      "clean_preference": {
+        "name": "Schoonmaakvoorkeur"
+      },
+      "continuous_cleaning": {
+        "name": "Doorgaand schoonmaken"
+      },
+      "cross_map_border_warning": {
+        "name": "Waarschuwing bij overschrijden kaartgrens"
+      },
+      "move_up_warning": {
+        "name": "Waarschuwing bij optillen"
+      },
+      "safe_protect": {
+        "name": "Veiligheidsbescherming"
+      },
+      "true_detect": {
+        "name": "TrueDetect"
+      }
+    },
+    "vacuum": {
+      "vacuum": {
+        "state_attributes": {
+          "fan_speed": {
+            "state": {
+              "max": "Maximum",
+              "max_plus": "Max+",
+              "normal": "Normaal",
+              "quiet": "Stil"
+            }
+          },
+          "rooms": {
+            "name": "Kamers"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "device_verification_required": {
+      "message": "Apparaatverificatie vereist"
+    },
+    "invalid_auth": {
+      "message": "Ongeldige inloggegevens"
+    },
+    "setup_error": {
+      "message": "Fout tijdens het instellen"
+    },
+    "vacuum_raw_get_positions_not_supported": {
+      "message": "Het ophalen van de posities van de laadstations en het apparaat zelf wordt niet ondersteund"
+    },
+    "vacuum_send_command_not_supported": {
+      "message": "De opdracht {command} wordt niet ondersteund door {name}"
+    },
+    "vacuum_send_command_params_dict": {
+      "message": "Parameters moeten een dictionary zijn en geen lijst"
+    },
+    "vacuum_send_command_params_required": {
+      "message": "Parameters zijn vereist voor de opdracht: {command}"
+    }
+  },
+  "selector": {
+    "installation_mode": {
+      "options": {
+        "cloud": "Cloud",
+        "self_hosted": "Zelfgehost"
+      }
+    }
+  },
+  "services": {
+    "raw_get_positions": {
+      "description": "Haalt een onbewerkt antwoord op met de posities van de laadstations en het apparaat zelf.",
+      "name": "Onbewerkte posities ophalen"
+    }
+  }
+}

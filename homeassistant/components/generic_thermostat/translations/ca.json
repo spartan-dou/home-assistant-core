@@ -1,0 +1,107 @@
+{
+  "config": {
+    "error": {
+      "min_max_runtime": "El temps de funcionament mínim ha de ser inferior al temps de funcionament màxim.",
+      "min_max_temp": "La temperatura mínima no pot ser superior a la temperatura màxima."
+    },
+    "step": {
+      "presets": {
+        "data": {
+          "activity_temp": "Activitat",
+          "away_temp": "Fora",
+          "comfort_temp": "Confort",
+          "eco_temp": "Econòmic",
+          "home_temp": "A casa",
+          "sleep_temp": "Dormir"
+        },
+        "title": "Preconfiguracions de temperatura"
+      },
+      "user": {
+        "data": {
+          "ac_mode": "Mode de refrigeració",
+          "cold_tolerance": "Tolerància al fred",
+          "cycle_cooldown": "Període de repòs després del funcionament",
+          "heater": "Interruptor de l'actuador",
+          "hot_tolerance": "Tolerància a la calor",
+          "keep_alive": "Interval de manteniment (keep-alive)",
+          "max_cycle_duration": "Temps de funcionament màxim",
+          "max_temp": "Temperatura objectiu màxima",
+          "min_cycle_duration": "Temps de funcionament mínim",
+          "min_temp": "Temperatura objectiu mínima",
+          "name": "Nom",
+          "precision": "Precisió de la temperatura",
+          "target_sensor": "Sensor de temperatura",
+          "target_temp_step": "Pas de temperatura"
+        },
+        "data_description": {
+          "ac_mode": "Fes que l'actuador especificat es tracti com un dispositiu de refrigeració en lloc d'un dispositiu de calefacció.",
+          "cold_tolerance": "Diferència mínima entre la temperatura llegida pel sensor de temperatura i la temperatura objectiu que s'ha de produir abans que s'engegui. Per exemple, si la temperatura objectiu és 25 i la tolerància és 0,5, l'escalfador s'engegarà quan el sensor baixi per sota de 24,5.",
+          "cycle_cooldown": "Després d'apagar-se, temps mínim que ha de transcórrer abans que es pugui tornar a engegar.",
+          "heater": "Entitat d'interruptor que s'utilitza per refrigerar o escalfar segons el mode A/C.",
+          "hot_tolerance": "Diferència mínima entre la temperatura llegida pel sensor de temperatura i la temperatura objectiu que s'ha de produir abans que s'apagui. Per exemple, si la temperatura objectiu és 25 i la tolerància és 0,5, l'escalfador s'aturarà quan el sensor arribi a 25,5 o el superi.",
+          "keep_alive": "Activa l'escalfador periòdicament perquè els dispositius no perdin l'estat.",
+          "max_cycle_duration": "Un cop engegat, temps màxim que pot transcórrer abans que s'apagui.",
+          "precision": "Precisió que s'utilitza per arrodonir les temperatures actual i objectiu que es mostren. Si no s'estableix, depèn de la unitat de temperatura.",
+          "target_sensor": "Sensor de temperatura que mostra la temperatura actual.",
+          "target_temp_step": "Mida del pas que s'utilitza en ajustar la temperatura objectiu. Si no s'estableix, coincideix amb la precisió."
+        },
+        "description": "Crea una entitat de clima que controla la temperatura mitjançant un interruptor i un sensor."
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "min_max_runtime": "El temps de funcionament mínim ha de ser inferior al temps de funcionament màxim.",
+      "min_max_temp": "La temperatura mínima no pot ser superior a la temperatura màxima."
+    },
+    "step": {
+      "init": {
+        "data": {
+          "ac_mode": "Mode de refrigeració",
+          "cold_tolerance": "Tolerància al fred",
+          "cycle_cooldown": "Període de repòs després del funcionament",
+          "heater": "Interruptor de l'actuador",
+          "hot_tolerance": "Tolerància a la calor",
+          "keep_alive": "Interval de manteniment (keep-alive)",
+          "max_cycle_duration": "Temps de funcionament màxim",
+          "max_temp": "Temperatura objectiu màxima",
+          "min_cycle_duration": "Temps de funcionament mínim",
+          "min_temp": "Temperatura objectiu mínima",
+          "precision": "Precisió de la temperatura",
+          "target_sensor": "Sensor de temperatura",
+          "target_temp_step": "Pas de temperatura"
+        },
+        "data_description": {
+          "ac_mode": "Fes que l'actuador especificat es tracti com un dispositiu de refrigeració en lloc d'un dispositiu de calefacció.",
+          "cold_tolerance": "Diferència mínima entre la temperatura llegida pel sensor de temperatura i la temperatura objectiu que s'ha de produir abans que s'engegui. Per exemple, si la temperatura objectiu és 25 i la tolerància és 0,5, l'escalfador s'engegarà quan el sensor baixi per sota de 24,5.",
+          "cycle_cooldown": "Després d'apagar-se, temps mínim que ha de transcórrer abans que es pugui tornar a engegar.",
+          "heater": "Entitat d'interruptor que s'utilitza per refrigerar o escalfar segons el mode A/C.",
+          "hot_tolerance": "Diferència mínima entre la temperatura llegida pel sensor de temperatura i la temperatura objectiu que s'ha de produir abans que s'apagui. Per exemple, si la temperatura objectiu és 25 i la tolerància és 0,5, l'escalfador s'aturarà quan el sensor arribi a 25,5 o el superi.",
+          "keep_alive": "Activa l'escalfador periòdicament perquè els dispositius no perdin l'estat.",
+          "max_cycle_duration": "Un cop engegat, temps màxim que pot transcórrer abans que s'apagui.",
+          "precision": "Precisió que s'utilitza per arrodonir les temperatures actual i objectiu que es mostren. Si no s'estableix, depèn de la unitat de temperatura.",
+          "target_sensor": "Sensor de temperatura que mostra la temperatura actual.",
+          "target_temp_step": "Mida del pas que s'utilitza en ajustar la temperatura objectiu. Si no s'estableix, coincideix amb la precisió."
+        }
+      },
+      "presets": {
+        "data": {
+          "activity_temp": "Activitat",
+          "away_temp": "Fora",
+          "comfort_temp": "Confort",
+          "eco_temp": "Econòmic",
+          "home_temp": "A casa",
+          "sleep_temp": "Dormir"
+        },
+        "title": "Preconfiguracions de temperatura"
+      }
+    }
+  },
+  "services": {
+    "reload": {
+      "description": "Recarrega els termòstats genèrics des de la configuració YAML",
+      "name": "Torna a carregar termòstats genèrics"
+    }
+  },
+  "title": "Termòstat genèric"
+}

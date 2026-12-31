@@ -1,0 +1,443 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Kontoen er allerede konfigureret"
+    },
+    "error": {
+      "cannot_connect": "Forbindelse mislykkedes",
+      "invalid_auth": "Ugyldig godkendelse",
+      "invalid_url": "Ugyldig URL",
+      "invalid_url_schema_override_mqtt_url": "Ugyldig protokol i MQTT-URL'en.\nURL'en skal begynde med `mqtt://` eller `mqtts://`.",
+      "invalid_url_schema_override_rest_url": "Ugyldig protokol i REST-URL'en.\nURL'en skal begynde med `http://` eller `https://`.",
+      "invalid_verification_code": "Bekræftelseskoden er ugyldig eller udløbet.",
+      "unknown": "Uventet fejl"
+    },
+    "step": {
+      "auth": {
+        "data": {
+          "country": "Land",
+          "override_mqtt_url": "MQTT-URL",
+          "override_rest_url": "REST-URL",
+          "password": "Adgangskode",
+          "username": "Brugernavn",
+          "verify_mqtt_certificate": "Kontrollér SSL-certifikatet for MQTT"
+        },
+        "data_description": {
+          "override_mqtt_url": "Indtast MQTT-URL'en til den instans, du selv driver, inklusive protokollen (mqtt/mqtts).",
+          "override_rest_url": "Indtast REST-URL'en til den instans, du selv driver, inklusive protokollen (http/https)."
+        }
+      },
+      "device_verification": {
+        "data": {
+          "verification_code": "Bekræftelseskode"
+        },
+        "description": "Indtast den bekræftelseskode, som Ecovacs sendte til {username}, for at godkende Home Assistant som en betroet enhed."
+      },
+      "reauth_confirm": {
+        "data": {
+          "password": "Adgangskode"
+        },
+        "description": "Indtast Ecovacs-adgangskoden til {username} for at genoprette integrationens forbindelse."
+      },
+      "user": {
+        "data": {
+          "mode": "Tilstand"
+        },
+        "data_description": {
+          "mode": "Vælg, hvordan du vil oprette forbindelse til Ecovacs. Vælg **Via skyen**, hvis du er i tvivl.\n\nVælg kun **På egen server**, hvis du har en fungerende instans, som du selv driver."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "water_mop_attached": {
+        "name": "Moppe monteret"
+      }
+    },
+    "button": {
+      "relocate": {
+        "name": "Find positionen på kortet igen"
+      },
+      "reset_lifespan_air_freshener": {
+        "name": "Nulstil tælleren for luftfriskeren"
+      },
+      "reset_lifespan_blade": {
+        "name": "Nulstil tælleren for kniven"
+      },
+      "reset_lifespan_brush": {
+        "name": "Nulstil tælleren for hovedbørsten"
+      },
+      "reset_lifespan_cleaning_solution": {
+        "name": "Nulstil tælleren for rengøringsmidlet"
+      },
+      "reset_lifespan_dust_bag": {
+        "name": "Nulstil tælleren for støvposen"
+      },
+      "reset_lifespan_dust_bucket": {
+        "name": "Nulstil tælleren for støvbeholderen"
+      },
+      "reset_lifespan_dust_case_heap": {
+        "name": "Nulstil tælleren for støvbeholderens filter"
+      },
+      "reset_lifespan_dust_container_filter": {
+        "name": "Nulstil tælleren for støvbeholderens filter"
+      },
+      "reset_lifespan_filter": {
+        "name": "Nulstil filtertælleren"
+      },
+      "reset_lifespan_hand_filter": {
+        "name": "Nulstil tælleren for håndstøvsugerens filter"
+      },
+      "reset_lifespan_heavy_duty_cleaning_solution": {
+        "name": "Nulstil tælleren for det kraftige rengøringsmiddel"
+      },
+      "reset_lifespan_lens_brush": {
+        "name": "Nulstil tælleren for linsebørsten"
+      },
+      "reset_lifespan_mop_washing_tray": {
+        "name": "Nulstil tælleren for moppens vaskebakke"
+      },
+      "reset_lifespan_round_mop": {
+        "name": "Nulstil tælleren for den runde moppe"
+      },
+      "reset_lifespan_sewage_box": {
+        "name": "Nulstil tælleren for spildevandsbeholderen"
+      },
+      "reset_lifespan_side_brush": {
+        "name": "Nulstil tælleren for sidebørsten"
+      },
+      "reset_lifespan_station_filter": {
+        "name": "Nulstil tælleren for basestationens filter"
+      },
+      "reset_lifespan_strainer": {
+        "name": "Nulstil tælleren for sien"
+      },
+      "reset_lifespan_trimmer_brush": {
+        "name": "Nulstil tælleren for kanttrimmerens børste"
+      },
+      "reset_lifespan_unit_care": {
+        "name": "Nulstil vedligeholdelsestælleren"
+      },
+      "reset_lifespan_uv_sanitizer": {
+        "name": "Nulstil tælleren for UV-desinfektionsenheden"
+      },
+      "reset_lifespan_water_sink": {
+        "name": "Nulstil tælleren for vandbakken"
+      },
+      "reset_lifespan_weed_rope": {
+        "name": "Nulstil tælleren for kanttrimmerens tråd"
+      },
+      "station_action_clean_base": {
+        "name": "Rengør basestation"
+      },
+      "station_action_dry_mop": {
+        "name": "Tør moppen"
+      },
+      "station_action_empty_dustbin": {
+        "name": "Tøm støvbeholderen"
+      },
+      "station_action_wash_mop": {
+        "name": "Vask moppen"
+      }
+    },
+    "event": {
+      "last_job": {
+        "name": "Seneste opgave",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "finished": "Færdig",
+              "finished_with_warnings": "Færdig med advarsler",
+              "manually_stopped": "Stoppet manuelt"
+            }
+          }
+        }
+      }
+    },
+    "image": {
+      "map": {
+        "name": "Kort"
+      }
+    },
+    "number": {
+      "clean_count": {
+        "name": "Antal rengøringer"
+      },
+      "cut_direction": {
+        "name": "Klipperetning"
+      },
+      "mop_wash_interval": {
+        "name": "Interval for vask af moppe"
+      },
+      "volume": {
+        "name": "Lydstyrke"
+      },
+      "water_amount": {
+        "name": "Vandgennemstrømning"
+      }
+    },
+    "select": {
+      "active_map": {
+        "name": "Aktivt kort"
+      },
+      "auto_empty": {
+        "name": "Hyppighed af automatisk tømning",
+        "state": {
+          "auto": "Automatisk",
+          "min_10": "10 minutter",
+          "min_15": "15 minutter",
+          "min_25": "25 minutter",
+          "smart": "Intelligent"
+        }
+      },
+      "efficiency_mode": {
+        "name": "Effektivitetstilstand",
+        "state": {
+          "energy_efficient_mode": "Energieffektiv",
+          "standard_mode": "Standard"
+        }
+      },
+      "water_amount": {
+        "name": "Vandgennemstrømning",
+        "state": {
+          "high": "Høj",
+          "low": "Lav",
+          "medium": "Mellem",
+          "ultrahigh": "Ekstra høj"
+        }
+      },
+      "work_mode": {
+        "name": "Driftstilstand",
+        "state": {
+          "mop": "Gulvvask",
+          "mop_after_vacuum": "Gulvvask efter støvsugning",
+          "vacuum": "Støvsugning",
+          "vacuum_and_mop": "Støvsugning og gulvvask"
+        }
+      }
+    },
+    "sensor": {
+      "error": {
+        "name": "Fejl",
+        "state_attributes": {
+          "description": {
+            "name": "Beskrivelse"
+          }
+        }
+      },
+      "lifespan_air_freshener": {
+        "name": "Resterende levetid for luftfriskeren"
+      },
+      "lifespan_blade": {
+        "name": "Resterende levetid for kniven"
+      },
+      "lifespan_brush": {
+        "name": "Resterende levetid for hovedbørsten"
+      },
+      "lifespan_cleaning_solution": {
+        "name": "Resterende levetid for rengøringsmidlet"
+      },
+      "lifespan_dust_bag": {
+        "name": "Resterende levetid for støvposen"
+      },
+      "lifespan_dust_bucket": {
+        "name": "Resterende levetid for støvbeholderen"
+      },
+      "lifespan_dust_case_heap": {
+        "name": "Resterende levetid for støvbeholderens filter"
+      },
+      "lifespan_dust_container_filter": {
+        "name": "Resterende levetid for støvbeholderens filter"
+      },
+      "lifespan_filter": {
+        "name": "Resterende levetid for filteret"
+      },
+      "lifespan_hand_filter": {
+        "name": "Resterende levetid for håndstøvsugerens filter"
+      },
+      "lifespan_heavy_duty_cleaning_solution": {
+        "name": "Resterende levetid for det kraftige rengøringsmiddel"
+      },
+      "lifespan_lens_brush": {
+        "name": "Resterende levetid for linsebørsten"
+      },
+      "lifespan_main_brush": {
+        "name": "Resterende levetid for hovedbørsten"
+      },
+      "lifespan_mop_washing_tray": {
+        "name": "Resterende levetid for moppens vaskebakke"
+      },
+      "lifespan_round_mop": {
+        "name": "Resterende levetid for den runde moppe"
+      },
+      "lifespan_sewage_box": {
+        "name": "Resterende levetid for spildevandsbeholderen"
+      },
+      "lifespan_side_brush": {
+        "name": "Resterende levetid for sidebørsten"
+      },
+      "lifespan_station_filter": {
+        "name": "Resterende levetid for basestationens filter"
+      },
+      "lifespan_strainer": {
+        "name": "Resterende levetid for sien"
+      },
+      "lifespan_trimmer_brush": {
+        "name": "Resterende levetid for kanttrimmerens børste"
+      },
+      "lifespan_unit_care": {
+        "name": "Resterende del af vedligeholdelsesintervallet"
+      },
+      "lifespan_uv_sanitizer": {
+        "name": "Resterende levetid for UV-desinfektionsenheden"
+      },
+      "lifespan_water_sink": {
+        "name": "Resterende levetid for vandbakken"
+      },
+      "lifespan_weed_rope": {
+        "name": "Resterende levetid for kanttrimmerens tråd"
+      },
+      "network_ip": {
+        "name": "IP-adresse"
+      },
+      "network_rssi": {
+        "name": "WiFi-signalstyrke (RSSI)"
+      },
+      "network_ssid": {
+        "name": "WiFi-netværksnavn (SSID)"
+      },
+      "station_state": {
+        "name": "Basestationens tilstand",
+        "state": {
+          "drying_mop": "Tørrer moppen",
+          "emptying_dustbin": "Tømmer støvbeholderen",
+          "idle": "Inaktiv",
+          "washing_mop": "Vasker moppen"
+        }
+      },
+      "stats_area": {
+        "name": "Rengjort areal"
+      },
+      "stats_area_mower": {
+        "name": "Klippet areal"
+      },
+      "stats_time": {
+        "name": "Rengøringstid"
+      },
+      "stats_time_mower": {
+        "name": "Klippetid"
+      },
+      "total_stats_area": {
+        "name": "Samlet rengjort areal"
+      },
+      "total_stats_area_mower": {
+        "name": "Samlet klippet areal"
+      },
+      "total_stats_cleanings": {
+        "name": "Samlet antal rengøringer"
+      },
+      "total_stats_cleanings_mower": {
+        "name": "Samlet antal klipninger"
+      },
+      "total_stats_time": {
+        "name": "Samlet rengøringstid"
+      },
+      "total_stats_time_mower": {
+        "name": "Samlet klippetid"
+      }
+    },
+    "switch": {
+      "advanced_mode": {
+        "name": "Avanceret tilstand"
+      },
+      "auto_empty": {
+        "name": "Automatisk tømning"
+      },
+      "border_spin": {
+        "name": "Drej ved kanter under gulvvask"
+      },
+      "border_switch": {
+        "name": "Kantkontakt"
+      },
+      "carpet_auto_fan_boost": {
+        "name": "Øg automatisk sugestyrken på tæpper"
+      },
+      "child_lock": {
+        "name": "Børnesikring"
+      },
+      "clean_preference": {
+        "name": "Brug rengøringsindstillinger for hvert rum"
+      },
+      "continuous_cleaning": {
+        "name": "Kontinuerlig rengøring"
+      },
+      "cross_map_border_warning": {
+        "name": "Advarsel ved overskridelse af kortgrænse"
+      },
+      "move_up_warning": {
+        "name": "Advarsel ved løft"
+      },
+      "safe_protect": {
+        "name": "Sikkerhedsfunktionen »Safe protect«"
+      },
+      "true_detect": {
+        "name": "TrueDetect"
+      }
+    },
+    "vacuum": {
+      "vacuum": {
+        "state_attributes": {
+          "fan_speed": {
+            "state": {
+              "max": "Maks.",
+              "max_plus": "Max+",
+              "normal": "Normal",
+              "quiet": "Stille"
+            }
+          },
+          "rooms": {
+            "name": "Rum"
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "device_verification_required": {
+      "message": "Enheden skal bekræftes"
+    },
+    "invalid_auth": {
+      "message": "Ugyldige adgangsoplysninger"
+    },
+    "setup_error": {
+      "message": "Fejl under opsætning"
+    },
+    "vacuum_raw_get_positions_not_supported": {
+      "message": "Det er ikke muligt at hente positionerne for opladerne og selve enheden"
+    },
+    "vacuum_send_command_not_supported": {
+      "message": "{name} understøtter ikke kommandoen {command}"
+    },
+    "vacuum_send_command_params_dict": {
+      "message": "Parametrene skal angives som en ordbog (dictionary), ikke som en liste"
+    },
+    "vacuum_send_command_params_required": {
+      "message": "Kommandoen {command} kræver parametre"
+    }
+  },
+  "selector": {
+    "installation_mode": {
+      "options": {
+        "cloud": "Via skyen",
+        "self_hosted": "På egen server"
+      }
+    }
+  },
+  "services": {
+    "raw_get_positions": {
+      "description": "Henter det rå svar med positionerne for opladerne og selve enheden.",
+      "name": "Hent rå positionsdata"
+    }
+  }
+}

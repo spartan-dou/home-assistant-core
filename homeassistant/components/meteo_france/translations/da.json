@@ -1,0 +1,75 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Lokalitet er allerede konfigureret"
+    },
+    "error": {
+      "empty": "Fandt ingen byer. Kontrollér feltet »By«."
+    },
+    "step": {
+      "cities": {
+        "data_description": {
+          "city": "Den by, du vil have vejrudsigter for."
+        },
+        "description": "Flere byer matcher din søgning."
+      },
+      "user": {
+        "data": {
+          "city": "By"
+        },
+        "data_description": {
+          "city": "Postnummer eller bynavn. Postnumre understøttes kun i Frankrig."
+        },
+        "description": "Søg efter den by, du vil have vejrudsigter for."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Skydække"
+      },
+      "current_weather": {
+        "name": "Aktuelt vejr"
+      },
+      "frost_probability": {
+        "name": "Sandsynlighed for frost"
+      },
+      "next_rain": {
+        "name": "Tidspunkt for næste regn"
+      },
+      "rain_probability": {
+        "name": "Sandsynlighed for regn"
+      },
+      "snow_probability": {
+        "name": "Sandsynlighed for sne"
+      },
+      "today_precipitation": {
+        "name": "Dagens nedbør"
+      },
+      "today_weather": {
+        "name": "Dagens vejr"
+      },
+      "uv_index": {
+        "name": "UV-indeks"
+      },
+      "weather_alert": {
+        "name": "Vejrvarsel",
+        "state": {
+          "green": "Grønt",
+          "orange": "Orange",
+          "red": "Rødt",
+          "yellow": "Gult"
+        }
+      },
+      "wind_gust": {
+        "name": "Vindstød"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Der opstod en fejl ved hentning af data fra Météo-France."
+    }
+  }
+}

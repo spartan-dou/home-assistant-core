@@ -1,0 +1,22 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Sijainti on jo määritetty"
+    },
+    "error": {
+      "empty": "Ei tuloksia kaupunkihaussa: tarkista kaupunkikenttä"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Kaupunki"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Kaupunki"
+        }
+      }
+    }
+  }
+}

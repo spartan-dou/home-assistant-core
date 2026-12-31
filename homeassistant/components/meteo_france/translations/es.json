@@ -1,0 +1,79 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "La ubicación ya está configurada"
+    },
+    "error": {
+      "cannot_connect": "No se pudo conectar",
+      "empty": "No hay resultado en la búsqueda de la ciudad: por favor, comprueba el campo de la ciudad"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Ciudad"
+        },
+        "data_description": {
+          "city": "La ciudad para la que quieres pronósticos meteorológicos."
+        },
+        "description": "Varias ciudades coinciden con tu búsqueda."
+      },
+      "user": {
+        "data": {
+          "city": "Ciudad"
+        },
+        "data_description": {
+          "city": "Código postal o nombre de la ciudad. Los códigos postales solo se admiten en Francia."
+        },
+        "description": "Busca la ciudad para la que quieres consultar el pronóstico del tiempo."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Nubosidad"
+      },
+      "current_weather": {
+        "name": "El tiempo actual"
+      },
+      "frost_probability": {
+        "name": "Probabilidad de heladas"
+      },
+      "next_rain": {
+        "name": "Próxima lluvia"
+      },
+      "rain_probability": {
+        "name": "Probabilidad de lluvia"
+      },
+      "snow_probability": {
+        "name": "Probabilidad de nieve"
+      },
+      "today_precipitation": {
+        "name": "Precipitación de hoy"
+      },
+      "today_weather": {
+        "name": "El tiempo de hoy"
+      },
+      "uv_index": {
+        "name": "Índice UV"
+      },
+      "weather_alert": {
+        "name": "Alerta meteorológica",
+        "state": {
+          "green": "Verde",
+          "orange": "Naranja",
+          "red": "Rojo",
+          "yellow": "Amarillo"
+        }
+      },
+      "wind_gust": {
+        "name": "Racha de viento"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Se produjo un error al obtener los datos de Météo-France."
+    }
+  }
+}

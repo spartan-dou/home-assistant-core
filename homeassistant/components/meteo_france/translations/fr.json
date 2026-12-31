@@ -1,19 +1,82 @@
 {
   "config": {
+    "abort": {
+      "already_configured": "L'emplacement est déjà configuré"
+    },
     "error": {
+      "cannot_connect": "Échec de la connexion",
+      "empty": "Aucun résultat dans la recherche par ville : veuillez vérifier le champ de la ville",
       "city_or_tracker": "Indiquez une ville ou choisissez une personne ou un traceur à suivre",
       "no_position": "Cette entité n'a pas de position GPS"
     },
     "step": {
+      "cities": {
+        "data": {
+          "city": "Ville"
+        },
+        "data_description": {
+          "city": "La ville pour laquelle vous souhaitez des prévisions météorologiques."
+        }
+      },
       "user": {
         "data": {
+          "city": "Ville",
           "tracked_entity": "Ou suivre une personne ou un traceur"
         },
         "data_description": {
+          "city": "Code postal ou nom de ville. Les codes postaux ne sont pris en charge qu'en France.",
           "tracked_entity": "Les prévisions suivent sa position GPS au lieu d'une ville ; la ville est alors ignorée."
         },
         "description": "Indiquez le code postal (recommandé, France uniquement) ou le nom de la ville, ou choisissez une personne à suivre"
       }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Couverture nuageuse"
+      },
+      "current_weather": {
+        "name": "Météo actuelle"
+      },
+      "frost_probability": {
+        "name": "Risque de gel"
+      },
+      "next_rain": {
+        "name": "Prochaine pluie"
+      },
+      "rain_probability": {
+        "name": "Risque de pluie"
+      },
+      "snow_probability": {
+        "name": "Risque de neige"
+      },
+      "today_precipitation": {
+        "name": "Précipitations du jour"
+      },
+      "today_weather": {
+        "name": "Météo du jour"
+      },
+      "uv_index": {
+        "name": "Indice UV"
+      },
+      "weather_alert": {
+        "name": "Alerte météo",
+        "state": {
+          "green": "Vert",
+          "orange": "Orange",
+          "red": "Rouge",
+          "yellow": "Jaune"
+        }
+      },
+      "wind_gust": {
+        "name": "Rafales"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Une erreur s'est produite lors de la récupération des données auprès de Météo-France."
     }
   }
 }

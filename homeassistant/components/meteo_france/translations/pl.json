@@ -1,0 +1,34 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Lokalizacja jest już skonfigurowana"
+    },
+    "error": {
+      "empty": "Brak wyników: sprawdź nazwę w polu miasta"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Miasto"
+        }
+      },
+      "user": {
+        "data": {
+          "city": "Miasto"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "weather_alert": {
+        "state": {
+          "green": "Zielony",
+          "orange": "Pomarańczowy",
+          "red": "Czerwony",
+          "yellow": "Żółty"
+        }
+      }
+    }
+  }
+}

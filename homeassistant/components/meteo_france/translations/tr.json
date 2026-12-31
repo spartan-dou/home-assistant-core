@@ -1,0 +1,79 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Konum zaten yapılandırılmış"
+    },
+    "error": {
+      "cannot_connect": "Bağlanma hatası",
+      "empty": "Şehir aramasında sonuç yok: lütfen şehir alanını kontrol edin"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Şehir"
+        },
+        "data_description": {
+          "city": "Hava tahminlerini öğrenmek istediğiniz şehir."
+        },
+        "description": "Aramanızla eşleşen birkaç şehir var."
+      },
+      "user": {
+        "data": {
+          "city": "Şehir"
+        },
+        "data_description": {
+          "city": "Posta kodu veya şehir adı. Posta kodları yalnızca Fransa'da desteklenmektedir."
+        },
+        "description": "Hava durumu tahminlerini görmek istediğiniz şehri arayın."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Bulut örtüsü"
+      },
+      "current_weather": {
+        "name": "Şu anki hava durumu"
+      },
+      "frost_probability": {
+        "name": "Don olasılığı"
+      },
+      "next_rain": {
+        "name": "Sonraki yağmur"
+      },
+      "rain_probability": {
+        "name": "Yağmur olasılığı"
+      },
+      "snow_probability": {
+        "name": "Kar olasılığı"
+      },
+      "today_precipitation": {
+        "name": "Bugünkü yağış miktarı"
+      },
+      "today_weather": {
+        "name": "Bugünkü hava durumu"
+      },
+      "uv_index": {
+        "name": "UV endeksi"
+      },
+      "weather_alert": {
+        "name": "Hava durumu uyarısı",
+        "state": {
+          "green": "Yeşil",
+          "orange": "Turuncu",
+          "red": "Kırmızı",
+          "yellow": "Sarı"
+        }
+      },
+      "wind_gust": {
+        "name": "Rüzgar esintisi"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Météo-France'tan veri alınırken bir hata oluştu."
+    }
+  }
+}

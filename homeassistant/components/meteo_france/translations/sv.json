@@ -1,0 +1,79 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "Platsen är redan konfigurerad"
+    },
+    "error": {
+      "cannot_connect": "Det gick inte att ansluta",
+      "empty": "Ingen träff i stadssökningen. Kontrollera stadsfältet."
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Stad"
+        },
+        "data_description": {
+          "city": "Staden som du vill ha väderprognoser för."
+        },
+        "description": "Flera städer matchar din sökning."
+      },
+      "user": {
+        "data": {
+          "city": "Stad"
+        },
+        "data_description": {
+          "city": "Postnummer eller stadsnamn. Postnummer stöds bara i Frankrike."
+        },
+        "description": "Sök efter den stad som du vill ha väderprognoser för."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Molntäcke"
+      },
+      "current_weather": {
+        "name": "Aktuellt väder"
+      },
+      "frost_probability": {
+        "name": "Risk för frost"
+      },
+      "next_rain": {
+        "name": "Nästa regn"
+      },
+      "rain_probability": {
+        "name": "Sannolikhet för regn"
+      },
+      "snow_probability": {
+        "name": "Sannolikhet för snö"
+      },
+      "today_precipitation": {
+        "name": "Dagens nederbörd"
+      },
+      "today_weather": {
+        "name": "Dagens väder"
+      },
+      "uv_index": {
+        "name": "UV-index"
+      },
+      "weather_alert": {
+        "name": "Vädervarning",
+        "state": {
+          "green": "Grön",
+          "orange": "Orange",
+          "red": "Röd",
+          "yellow": "Gul"
+        }
+      },
+      "wind_gust": {
+        "name": "Vindby"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Ett fel uppstod när data hämtades från Météo-France."
+    }
+  }
+}

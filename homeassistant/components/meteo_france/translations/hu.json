@@ -1,0 +1,79 @@
+{
+  "config": {
+    "abort": {
+      "already_configured": "A hely már konfigurálva van"
+    },
+    "error": {
+      "cannot_connect": "Sikertelen csatlakozás",
+      "empty": "Nincs eredmény a városkeresésben: ellenőrizze a város mezőt"
+    },
+    "step": {
+      "cities": {
+        "data": {
+          "city": "Város"
+        },
+        "data_description": {
+          "city": "A város, amelyhez időjárás-előrejelzést szeretne."
+        },
+        "description": "Több város is megfelel a keresésnek."
+      },
+      "user": {
+        "data": {
+          "city": "Város"
+        },
+        "data_description": {
+          "city": "Irányítószám vagy városnév. Az irányítószám csak Franciaországban támogatott."
+        },
+        "description": "Keresse meg a várost, amelyhez időjárás-előrejelzést szeretne."
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cloud_cover": {
+        "name": "Felhőzet"
+      },
+      "current_weather": {
+        "name": "Jelenlegi időjárás"
+      },
+      "frost_probability": {
+        "name": "Fagy valószínűsége"
+      },
+      "next_rain": {
+        "name": "Következő eső"
+      },
+      "rain_probability": {
+        "name": "Eső valószínűsége"
+      },
+      "snow_probability": {
+        "name": "Havazás valószínűsége"
+      },
+      "today_precipitation": {
+        "name": "Mai csapadék"
+      },
+      "today_weather": {
+        "name": "Mai időjárás"
+      },
+      "uv_index": {
+        "name": "UV-index"
+      },
+      "weather_alert": {
+        "name": "Időjárási figyelmeztetés",
+        "state": {
+          "green": "Zöld",
+          "orange": "Narancssárga",
+          "red": "Piros",
+          "yellow": "Sárga"
+        }
+      },
+      "wind_gust": {
+        "name": "Széllökés"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Hiba történt az adatok Météo-France-tól történő lekérése közben."
+    }
+  }
+}
